@@ -472,6 +472,57 @@ function clickTrash(){
   P.plate.donuts=[];P.plate.drinks=[];SFX.squish();burst(1205,640,10,['#999','#c9a36b'],{min:30,max:120});
 }
 
+/* ================= delivery courier ================= */
+const CX=118;
+function genDelivery(){const fills=unl(FILLS),tops=[null,...unl(TOPS)],drinks=unl(DRINKS);
+  const nd=P.day>=8?pick([2,3,3]):pick([2,2,3]);const donuts=[];for(let i=0;i<nd;i++)donuts.push({fill:pick(fills).id,top:pick(tops)?.id||null});
+  const dr=[];const k=Math.min(pick([0,1,1,2]),4-nd);for(let i=0;i<k;i++)dr.push(pick(drinks).id);return{donuts,drinks:dr}}
+function spawnCourier(){const o=genDelivery();const pat=(32+o.donuts.length*7+o.drinks.length*4)*(1+.2*G.upg.patience)*stall().pat;
+  P.courier={x:-240,state:'enter',order:o,pat,max:pat,type:{id:'courier',name:'שליח',pay:1.5,tip:1.2,thx:['תודה! טס לדרך','המשלוח יוצא!'],bad:['זה לא מה שבהזמנה!']},anim:0,pop:0,speech:null,speechT:0,happy:false};
+  say('שליח הגיע! הכינו לו את המשלוח');tone(90,.9,'sawtooth',.05,60);tone(440,.15,'square',.07,0,.5);tone(554,.2,'square',.07,0,.68)}
+function drawCourier(c){
+  const g=ctx,moving=c.state==='enter'||(c.state==='leave'&&c.speechT<=.6);
+  g.save();g.translate(c.x,394+(moving?Math.sin(T*30)*1.5:Math.sin(T*3)));if(c.state==='leave'&&c.speechT<=.6)g.scale(-1,1);
+  g.fillStyle='rgba(0,0,0,.25)';ell(g,0,4,100,10);g.fill();
+  for(const wx of[-58,58]){g.fillStyle='#1d1d22';ell(g,wx,-22,26,26);g.fill();g.fillStyle='#9aa1a8';ell(g,wx,-22,11,11);g.fill();
+    if(moving){g.strokeStyle='#5a5f66';g.lineWidth=2;const a=T*25;g.beginPath();g.moveTo(wx+Math.cos(a)*18,-22+Math.sin(a)*18);g.lineTo(wx-Math.cos(a)*18,-22-Math.sin(a)*18);g.stroke()}}
+  g.fillStyle='#e23b4a';g.beginPath();g.moveTo(-72,-40);g.quadraticCurveTo(-40,-76,0,-64);g.lineTo(42,-64);g.quadraticCurveTo(72,-62,80,-38);g.lineTo(40,-34);g.lineTo(-40,-34);g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(-50,-56);g.quadraticCurveTo(-30,-70,0,-62);g.lineTo(0,-58);g.quadraticCurveTo(-30,-64,-48,-52);g.fill();
+  g.fillStyle='#9aa1a8';rrp(g,-60,-36,30,8,4);g.fill();
+  g.strokeStyle='#2a2a2e';g.lineWidth=5;g.lineCap='round';g.beginPath();g.moveTo(52,-62);g.lineTo(60,-96);g.lineTo(46,-100);g.stroke();
+  g.fillStyle='#ffe9a8';ell(g,76,-56,8,7);g.fill();
+  // delivery box with a donut logo
+  g.fillStyle='#ffd34d';rrp(g,-96,-130,66,60,8);g.fill();g.strokeStyle='#b07d00';g.lineWidth=2;g.stroke();drawDonut(-63,-104,15,'jam','sprinkles');
+  // rider
+  g.fillStyle='#2b2f36';rrp(g,-16,-86,50,14,7);g.fill();rrp(g,26,-84,12,44,6);g.fill();g.fillStyle='#111';rrp(g,22,-44,22,10,4);g.fill();
+  g.fillStyle='#1f6fb2';rrp(g,-20,-152,42,74,14);g.fill();g.fillStyle='#ffd34d';g.fillRect(-20,-118,42,6);
+  g.strokeStyle='#1f6fb2';g.lineWidth=12;g.beginPath();g.moveTo(8,-140);g.lineTo(48,-102);g.stroke();g.fillStyle='#f0c19a';ell(g,52,-98,7,7);g.fill();
+  g.fillStyle='#f0c19a';ell(g,4,-172,17,19);g.fill();
+  g.fillStyle='#e23b4a';g.beginPath();g.arc(4,-176,22,Math.PI*.92,Math.PI*2.08);g.fill();g.fillStyle='#fff';g.fillRect(-16,-182,40,4);
+  g.fillStyle='rgba(30,50,80,.85)';rrp(g,6,-182,20,10,4);g.fill();
+  g.strokeStyle='#6b2a22';g.lineWidth=2.5;g.beginPath();g.arc(10,-164,6,.2*Math.PI,.8*Math.PI);g.stroke();
+  g.restore();
+}
+function drawCourierTicket(){
+  const c=P.courier;if(!c||c.state!=='wait')return;const g=ctx;
+  const items=[...c.order.donuts.map(d=>({d})),...c.order.drinks.map(id=>({id}))];
+  const w=items.length*44+26,h=74,cx0=Math.max(CX,w/2+10),x=cx0-w/2,y=88;
+  const sc=.6+.4*easeBack(clamp(c.pop,0,1));g.save();g.translate(cx0,y+h);g.scale(sc,sc);g.translate(-cx0,-(y+h));
+  g.fillStyle='rgba(0,0,0,.28)';rrp(g,x+3,y+5,w,h,16);g.fill();
+  g.fillStyle='#fffdf3';rrp(g,x,y,w,h,16);g.fill();g.strokeStyle='#e23b4a';g.lineWidth=3;rrp(g,x,y,w,h,16);g.stroke();
+  g.fillStyle='#fffdf3';g.beginPath();g.moveTo(CX-11,y+h-1);g.lineTo(CX,y+h+14);g.lineTo(CX+11,y+h-1);g.fill();
+  ctx.font=`800 13px ${FB}`;const nw=ctx.measureText('משלוח לשליח').width+20;g.fillStyle='#e23b4a';rrp(g,cx0-nw/2,y-12,nw,22,11);g.fill();txt('משלוח לשליח',cx0,y-.5,13,'#fff','center',FB,'800');
+  const rm=remOf(c),still=[...rm.donuts],rd=[...rm.drinks];
+  const check=(px,py)=>{g.fillStyle='#2fbf5a';ell(g,px+12,py+8,9,9);g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.lineCap='round';g.beginPath();g.moveTo(px+8,py+8);g.lineTo(px+11,py+11);g.lineTo(px+16,py+5);g.stroke()};
+  items.forEach((it,i)=>{const px=x+w-35-i*44,py=y+34;let done;
+    if(it.d){const k=still.indexOf(dkey(it.d));done=k<0;if(!done)still.splice(k,1);g.globalAlpha=done?.3:1;drawDonut(px,py,17,it.d.fill,it.d.top)}
+    else{const k=rd.indexOf(it.id);done=k<0;if(!done)rd.splice(k,1);g.globalAlpha=done?.3:1;drawDrink(it.id,px,py+22,.5)}
+    g.globalAlpha=1;if(done)check(px,py-8)});
+  const f=clamp(c.pat/c.max,0,1);g.fillStyle='#e9e3da';rrp(g,x+12,y+h-12,w-24,6,3);g.fill();
+  g.fillStyle=f>.55?'#3cbf6a':f>.25?'#f2b02e':'#e5413a';rrp(g,x+12,y+h-12,(w-24)*f,6,3);g.fill();
+  g.restore();
+}
+
 /* ================= ants & bug spray ================= */
 function spawnAnts(){P.ants={x:-40,y:628,state:'march',t:0,eat:0,eaten:0,dead:0,list:Array.from({length:9},(_,i)=>({dx:-(i%3)*18-(i>>1)*7,dy:((i*37)%30)-15,ph:rnd()*6}))};say('נמלים בדרך לסופגניות! לחצו עליהן כדי לרסס');tone(520,.12,'square',.06);tone(420,.12,'square',.06,0,.14)}
 function sprayAnts(){const a=P.ants;if(!a||a.state==='dead')return;a.state='dead';a.dead=0;P.spray={x:a.x+46,y:a.y-46,t:0};
@@ -542,6 +593,13 @@ function update(dt){
       else if(a.state==='eat'){a.eat+=dt;if(a.eat>=2.6){a.eat=0;if(P.rack>0){P.rack--;a.eaten++;floatText('הנמלים אכלו סופגנייה!',429,470,'#ff8a8a',22);shakeIt('rack')}}}
       else{a.dead+=dt;if(a.dead>1){P.ants=null;P.antT=Math.max(16,42-P.day*2.5)*rf(.8,1.2)}}}}
   if(P.spray){P.spray.t+=dt;if(P.spray.t>.7)P.spray=null}
+  // delivery courier on a motorbike (from day 5)
+  if(P.day>=5){const c=P.courier;
+    if(!c){P.courT=(P.courT??rf(18,28))-dt;if(P.courT<=0&&P.t<P.len-25)spawnCourier()}
+    else{c.anim+=dt;c.pop=Math.min(1,c.pop+dt*3);if(c.speechT>0)c.speechT-=dt;
+      if(c.state==='enter'){c.x=Math.min(CX,c.x+300*dt);if(c.x>=CX){c.state='wait';c.pop=0;SFX.bell()}}
+      else if(c.state==='wait'){c.waitT=(c.waitT||0)+dt;c.pat-=dt;if(c.pat<=0){c.state='leave';c.happy=false;c.speech='לא חיכיתי, ביטלו!';c.speechT=1.8;P.lost++;say('השליח לא חיכה – המשלוח בוטל');SFX.angry()}}
+      else if(c.speechT<=.6){c.x-=340*dt;if(c.x<-260){P.courier=null;P.courT=Math.max(22,48-P.day*2)*rf(.85,1.2)}}}}
   // customers
   for(const c of P.customers){
     c.anim+=dt;c.pop=Math.min(1,c.pop+dt*3);if(c.speechT>0)c.speechT-=dt;
@@ -557,7 +615,7 @@ function update(dt){
   {const used=new Set(P.customers.filter(c=>c.state!=='leave'&&c.slot>=0).map(c=>c.slot));const q=P.customers.find(c=>c.state==='queue');
    if(q){const free=[0,1,2].filter(s=>!used.has(s));if(free.length){q.slot=free[free.length-1];q.state='enter'}}}
   if(P.hearts<=0&&!P.over){P.over=true;P.endT=1.6;P.fail='hearts';SFX.lose()}
-  if(P.t>=P.len&&!P.over){P.over=true;P.endT=1.4;P.fail=P.money>=P.goal?null:'goal';for(const c of P.customers)if(c.state!=='leave'){if(c.slot<0)c.fromQ=true;c.state='leave';c.happy=true;c.speech='סגור? טוב, מחר';c.speechT=1.4}}
+  if(P.t>=P.len&&!P.over){P.over=true;P.endT=1.4;P.fail=P.money>=P.goal?null:'goal';if(P.courier&&P.courier.state==='wait'){P.courier.state='leave';P.courier.happy=true;P.courier.speech='נתראה מחר';P.courier.speechT=1.4}for(const c of P.customers)if(c.state!=='leave'){if(c.slot<0)c.fromQ=true;c.state='leave';c.happy=true;c.speech='סגור? טוב, מחר';c.speechT=1.4}}
 }
 function finishDay(){
   P.money=Math.round(P.money);const ok=!P.fail;const ratio=P.money/P.goal;
@@ -1099,7 +1157,7 @@ function cafeSign(x,y,w,label,icon){
 }
 function drawDecor(){
   const g=ctx;
-  cafeSign(116,226,170,stall().sign,false);if(stallLvl()>=3)drawCrown(116,180+Math.sin(T*2)*3,.42);
+  if(!(G.screen==='play'&&P&&P.courier&&P.courier.x>-140)){cafeSign(116,226,170,stall().sign,false);if(stallLvl()>=3)drawCrown(116,180+Math.sin(T*2)*3,.42);}
   cafeSign(1161,226,150,'קפה',true);
   // golden hanukkiah in the shop window: one candle per day
   const lit=P?Math.min(8,P.day):Math.min(8,G.day);
@@ -1261,6 +1319,7 @@ function drawScene(withStations=true){
   drawLights();
   if(G.screen==='title')for(const c of parade)drawCustomer(c);
   if(P&&G.screen==='play'){
+    if(P.courier)drawCourier(P.courier);
     // people waiting in line: smaller, further back on the sidewalk
     const inLine=P.customers.filter(c=>c.slot<0).sort((a,b)=>b.x-a.x);
     for(const c of inLine){ctx.save();ctx.translate(c.x,350);ctx.scale(.58,.58);ctx.translate(-c.x,-419);drawCustomer(c);ctx.restore()}
@@ -1314,6 +1373,7 @@ function drawIntro(){
   txt('יום '+d,640,180,56,'#ffd34d');
   txt(`היעד להיום: ₪${P.goal}`,640,240,28,'#fff3dc','center',FB,'800');
   txt(`${Math.round(P.len)} שניות • 3 לבבות`+(maxQueue(d)?` • תור עד ${maxQueue(d)}`:''),640,272,18,'#d9c9ad','center',FB,'600');
+  if(d===5)txt('חדש: שליח על אופנוע! הכינו את המשלוח ולחצו עליו',640,294,15,'#ff8a8a','center',FB,'800');
   if(d===4)txt('חדש: לקוחות מזמינים גם שני משקאות ביחד!',640,294,15,'#ff8a8a','center',FB,'800');
   if(d===2)txt('חדש: נמלים! לחצו עליהן כדי לרסס לפני שיאכלו סופגניות',640,294,15,'#ff8a8a','center',FB,'800');
   if(maxQueue(d)>maxQueue(d-1))txt(d===3?'חדש: לקוחות עומדים בתור!':'התור מתארך והלקוחות ממהרים יותר!',640,294,15,'#ff8a8a','center',FB,'800');
@@ -1408,6 +1468,7 @@ function render(){
   else if(G.screen==='play'){
     ctx.save();ctx.translate(sh,0);drawScene();
     for(const c of P.customers){if(c.state==='wait')drawBubble(c);else if(c.speech&&c.speechT>0)drawSpeech(c)}
+    drawCourierTicket();if(P.courier&&P.courier.state==='leave'&&P.courier.speechT>0)drawSpeech(P.courier);
     drawStations();drawAnts();ctx.restore();drawHUD();
     if(P.msgT>0){ctx.globalAlpha=clamp(P.msgT*3,0,1);ctx.font=`20px ${FD}`;const w=ctx.measureText(P.msg).width+40;ctx.fillStyle='rgba(25,15,35,.9)';rrp(ctx,640-w/2,368,w,40,20);ctx.fill();txt(P.msg,640,389,20,'#fff3dc');ctx.globalAlpha=1}
     if(!P.intro&&!P.paused)drawHint(hint());
@@ -1436,6 +1497,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.screen==
 function playTarget(x,y){
   if(inR(x,y,18,10,52,44))return['pause'];
   if(P.ants&&P.ants.state!=='dead'&&dist(x,y,P.ants.x-14,P.ants.y)<72)return['ants'];
+  if(P.courier&&P.courier.state==='wait'&&(inR(x,y,8,76,210,96)||(Math.abs(x-P.courier.x)<85&&y>200&&y<410)))return['courier'];
   for(const c of P.customers)if(c.state==='wait'&&x>c.x-95&&x<c.x+95&&y>84&&y<410)return['cust',c];
   if(dist(x,y,98,665)<54)return['dough'];
   const fs=frySlots();for(let i=0;i<fs.length;i++)if(dist(x,y,fs[i].x,fs[i].y)<fs[i].r+12)return['fry',i];
@@ -1459,6 +1521,7 @@ function clickPlay(x,y){
   switch(t[0]){
     case'pause':P.paused=true;SFX.click();break;
     case'ants':sprayAnts();break;
+    case'courier':serve(P.courier);break;
     case'cust':serve(t[1]);break;
     case'dough':clickDough();break;
     case'fry':clickFry(t[1]);break;

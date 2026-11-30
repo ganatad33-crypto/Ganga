@@ -474,6 +474,7 @@ function clickTrash(){
 
 /* ================= delivery courier ================= */
 const CX=118;
+const COURIER_IMG=new Image();COURIER_IMG.decoding='async';COURIER_IMG.src='chars/courier.webp';
 function genDelivery(){const fills=unl(FILLS),tops=[null,...unl(TOPS)],drinks=unl(DRINKS);
   const nd=P.day>=8?pick([2,3,3]):pick([2,2,3]);const donuts=[];for(let i=0;i<nd;i++)donuts.push({fill:pick(fills).id,top:pick(tops)?.id||null});
   const dr=[];const k=Math.min(pick([0,1,1,2]),4-nd);for(let i=0;i<k;i++)dr.push(pick(drinks).id);return{donuts,drinks:dr}}
@@ -482,6 +483,9 @@ function spawnCourier(){const o=genDelivery();const pat=(32+o.donuts.length*7+o.
   say('שליח הגיע! הכינו לו את המשלוח');tone(90,.9,'sawtooth',.05,60);tone(440,.15,'square',.07,0,.5);tone(554,.2,'square',.07,0,.68)}
 function drawCourier(c){
   const g=ctx,moving=c.state==='enter'||(c.state==='leave'&&c.speechT<=.6);
+  if(imgOk(COURIER_IMG)){const faceRight=c.state==='enter';g.save();g.translate(c.x,406+(moving?Math.sin(T*30)*1.5:Math.sin(T*3)*1.2));
+    g.fillStyle='rgba(0,0,0,.25)';ell(g,0,0,88,9);g.fill();if(faceRight)g.scale(-1,1);
+    const h=232,w=h*COURIER_IMG.naturalWidth/COURIER_IMG.naturalHeight;g.drawImage(COURIER_IMG,-w/2,-h,w,h);g.restore();return}
   g.save();g.translate(c.x,394+(moving?Math.sin(T*30)*1.5:Math.sin(T*3)));if(c.state==='leave'&&c.speechT<=.6)g.scale(-1,1);
   g.fillStyle='rgba(0,0,0,.25)';ell(g,0,4,100,10);g.fill();
   for(const wx of[-58,58]){g.fillStyle='#1d1d22';ell(g,wx,-22,26,26);g.fill();g.fillStyle='#9aa1a8';ell(g,wx,-22,11,11);g.fill();

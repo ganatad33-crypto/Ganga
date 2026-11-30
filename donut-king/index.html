@@ -1,6 +1,14 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta charset="utf-8">
 <title>מלך הסופגניות</title>
+<meta name="description" content="דוכן סופגניות וקפה. עשרה ימים להפוך למלך של השוק. משחק חינם בדפדפן.">
+<meta property="og:title" content="מלך הסופגניות 🍩👑">
+<meta property="og:description" content="דוכן סופגניות וקפה. עשרה ימים להפוך למלך של השוק. משחק חינם, בלי הורדה.">
+<meta property="og:image" content="https://ganatad33-crypto.github.io/Ganga/donut-king/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ganatad33-crypto.github.io/Ganga/donut-king/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,14 +80,18 @@ canvas:focus-visible{box-shadow:0 0 0 3px #ffc94a}
 const W=1280,H=720;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),wrap=document.getElementById('wrap');
 const FD='"Secular One","Rubik",Arial,sans-serif', FB='"Rubik",Arial,sans-serif', FA='"Press Start 2P","Courier New",monospace';
-let dpr=1,k=1,backCache=null,frontCache=null;
+let dpr=1,k=1,backCache=null,frontCache=null,ROT=false;
 function resize(){
   const cs=getComputedStyle(document.body);
   const pw=document.body.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
   const rot=document.getElementById('rotate');
-  const ph=window.innerHeight-20-(rot.offsetHeight?rot.offsetHeight+8:0);
-  const w=Math.max(280,Math.min(pw,ph*16/9)),h=w*9/16;
-  wrap.style.width=w+'px';wrap.style.height=h+'px';
+  // phone held upright (or rotation locked): turn the game sideways so it always plays in landscape
+  ROT=window.innerHeight>window.innerWidth&&matchMedia('(pointer:coarse)').matches;
+  rot.style.display=ROT?'none':'';
+  const ph=ROT?window.innerWidth-24:window.innerHeight-20-(rot.offsetHeight?rot.offsetHeight+8:0);
+  const avw=ROT?window.innerHeight-20:pw;
+  const w=Math.max(280,Math.min(avw,ph*16/9)),h=w*9/16;
+  wrap.style.width=w+'px';wrap.style.height=h+'px';wrap.style.flex='none';wrap.style.maxWidth=ROT?'none':'';wrap.style.transform=ROT?'rotate(90deg)':'';
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
   k=cv.width/W;backCache=null;frontCache=null;crt=null;
@@ -1352,7 +1364,7 @@ function render(){
 }
 
 /* ================= input ================= */
-function toLocal(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+function toLocal(e){const r=cv.getBoundingClientRect();if(ROT)return{x:(e.clientY-r.top)/r.height*W,y:(1-(e.clientX-r.left)/r.width)*H};return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointermove',e=>{const p=toLocal(e);mouse=p;cv.style.cursor=isClickable(p.x,p.y)?'pointer':'default'});
 cv.addEventListener('pointerleave',()=>{mouse={x:-1,y:-1}});
 cv.addEventListener('pointerdown',e=>{

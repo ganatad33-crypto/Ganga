@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>מלך הסופגניות – התקנה</title>
+<meta name="description" content="משחק חינם: דוכן סופגניות וקפה. עשרה ימים להפוך למלך של השוק. מתקינים בלחיצה.">
+<meta property="og:title" content="מלך הסופגניות 🍩👑 – התקינו את המשחק">
+<meta property="og:description" content="דוכן סופגניות וקפה. עשרה ימים להפוך למלך של השוק. חינם, בלי חנות אפליקציות.">
+<meta property="og:image" content="https://ganatad33-crypto.github.io/Ganga/donut-king/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ganatad33-crypto.github.io/Ganga/donut-king/install.html">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#120c1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מלך הסופגניות">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Rubik:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#120c1d;--panel:#1f1533;--fg:#fff3dc;--muted:#cdbfe0;--gold:#ffd34d;--gold2:#f0a020;--teal:#1fb5d6;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at 50% 0%,#3a2258 0%,var(--bg) 65%);background-color:var(--bg);color:var(--fg);
+  font:17px/1.55 Rubik,Arial,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));
+  display:flex;justify-content:center}
+main{width:100%;max-width:440px;text-align:center}
+.icon{width:128px;height:128px;border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 2px rgba(255,211,77,.35);margin:8px auto 14px;display:block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.icon{animation:none}}
+h1{font:400 44px/1.1 "Secular One",Rubik,sans-serif;margin:0;background:linear-gradient(#fff6b8,#ffc93c 55%,#e2830f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3b1a05)}
+.sub{color:var(--muted);margin:8px 0 18px}
+.cast{display:flex;justify-content:center;margin:0 -8px 6px;height:110px;overflow:hidden}
+.cast img{height:130px;margin:0 -14px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border:0;border-radius:999px;cursor:pointer;
+  font:800 23px Rubik,sans-serif;text-decoration:none;color:#3d2200;background:linear-gradient(#ffe07a,var(--gold2));box-shadow:0 6px 0 #9a5d06,0 14px 30px rgba(0,0,0,.4);margin:14px 0}
+.btn:active{transform:translateY(3px);box-shadow:0 3px 0 #9a5d06}
+.btn.alt{background:linear-gradient(#45c7b8,#1d7f76);color:#fff;box-shadow:0 6px 0 #0f4d47,0 14px 30px rgba(0,0,0,.35);font-size:20px;min-height:56px}
+.btn.ghost{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px rgba(255,243,220,.35);font-size:18px;min-height:52px}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.card{background:var(--panel);border:1px solid rgba(255,211,77,.3);border-radius:22px;padding:18px 18px 8px;margin:14px 0;text-align:right}
+.card h2{font:800 19px Rubik,sans-serif;margin:0 0 10px;color:var(--gold)}
+ol{margin:0;padding:0 22px 0 0}
+li{margin:0 0 10px}
+.k{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border-radius:8px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.k svg{width:18px;height:18px}
+.note{font-size:14px;color:var(--muted);margin:6px 0 0}
+.ok{color:#8ff0b5;font-weight:800}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2a1a40;border:1px solid var(--gold);padding:10px 18px;border-radius:999px;font-weight:700}
+footer{margin-top:18px;font-size:13px;color:rgba(205,191,224,.7)}
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="icon-512.png" alt="אייקון מלך הסופגניות: סופגנייה עם כתר">
+  <h1>מלך הסופגניות</h1>
+  <p class="sub">דוכן סופגניות וקפה. עשרה ימים להפוך למלך של השוק.<br>חינם · בלי חנות אפליקציות · עובד גם בלי אינטרנט</p>
+  <div class="cast" aria-hidden="true">
+    <img src="chars/grandma_happy.webp" alt=""><img src="chars/kid_happy.webp" alt=""><img src="chars/rabbi_happy.webp" alt=""><img src="chars/tourist_happy.webp" alt="">
+  </div>
+
+  <!-- already installed / opened from the home-screen icon -->
+  <section id="s-installed" hidden>
+    <p class="ok">המשחק כבר מותקן אצלכם 🎉</p>
+    <a class="btn" href="./">לשחק עכשיו ▸</a>
+  </section>
+
+  <!-- Android Chrome & friends: real install button -->
+  <section id="s-prompt" hidden>
+    <button class="btn" id="installBtn" type="button">📲 התקינו את המשחק</button>
+  </section>
+
+  <!-- opened inside WhatsApp / Instagram / Telegram / Facebook -->
+  <section id="s-inapp" hidden>
+    <div class="card">
+      <h2>רגע, צריך לפתוח בדפדפן</h2>
+      <p id="inapp-android" hidden style="margin:0 0 8px">אי אפשר להתקין מתוך האפליקציה הזו. לחצו על הכפתור כדי לפתוח ב-Chrome:</p>
+      <ol id="inapp-ios" hidden>
+        <li>לחצו על <span class="k">⋯</span> או על <span class="k">שיתוף</span> בפינה</li>
+        <li>בחרו <span class="k">פתח ב-Safari</span></li>
+        <li>בדף שייפתח, עקבו אחרי ההוראות</li>
+      </ol>
+    </div>
+    <a class="btn" id="openChrome" hidden href="#">פתחו ב-Chrome</a>
+  </section>
+
+  <!-- iPhone / iPad Safari -->
+  <section id="s-ios" hidden>
+    <div class="card">
+      <h2>התקנה באייפון – 3 צעדים</h2>
+      <ol>
+        <li>לחצו על כפתור השיתוף <span class="k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>שיתוף</span> בתחתית המסך</li>
+        <li>גללו ובחרו <span class="k">הוסף למסך הבית</span></li>
+        <li>לחצו <span class="k">הוסף</span> – והאייקון עם הסופגנייה יופיע במסך הבית</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- any other browser: manual steps -->
+  <section id="s-manual" hidden>
+    <div class="card">
+      <h2>התקנה ידנית</h2>
+      <ol>
+        <li>פתחו את תפריט הדפדפן <span class="k">⋮</span></li>
+        <li>בחרו <span class="k">התקנת אפליקציה</span> או <span class="k">הוספה למסך הבית</span></li>
+        <li>אשרו – והאייקון עם הסופגנייה יופיע במסך הבית</li>
+      </ol>
+      <p class="note">לא מוצאים? פתחו את הדף הזה ב-Chrome.</p>
+    </div>
+  </section>
+
+  <a class="btn alt" href="./" id="playNow">לשחק עכשיו בלי להתקין</a>
+  <button class="btn ghost" id="shareBtn" type="button">שתפו עם חברים</button>
+  <footer>המשחק מוצג לרוחב. אם הטלפון לאורך – המשחק מסתובב לבד.</footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const show=id=>{$(id).hidden=false};
+  const ua=navigator.userAgent;
+  const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const isAndroid=/Android/.test(ua);
+  const inApp=/FBAN|FBAV|Instagram|WhatsApp|Telegram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/.test(ua);
+  const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+  const pageURL=location.href.split('#')[0];
+  const gameURL=new URL('./',location.href).href;
+
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+  if(standalone){show('s-installed');$('playNow').hidden=true;return}
+
+  if(inApp){
+    show('s-inapp');
+    if(isAndroid){show('inapp-android');const a=$('openChrome');a.hidden=false;
+      a.href='intent://'+pageURL.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(pageURL)+';end';}
+    else show('inapp-ios');
+    return;
+  }
+  if(isIOS){show('s-ios');return}
+
+  // Chromium browsers fire beforeinstallprompt when the game can be installed
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('s-manual').hidden=true;show('s-prompt')});
+  window.addEventListener('appinstalled',()=>{$('s-prompt').hidden=true;$('s-manual').hidden=true;show('s-installed');toast('הותקן! חפשו את האייקון עם הסופגנייה')});
+  $('installBtn').addEventListener('click',async()=>{
+    if(!deferred)return;deferred.prompt();
+    try{const r=await deferred.userChoice;if(r.outcome==='accepted')toast('מתקין…')}catch(_){}
+    deferred=null;$('s-prompt').hidden=true;
+  });
+  // no prompt after a moment → show the manual steps
+  setTimeout(()=>{if(!deferred)show('s-manual')},2500);
+
+  function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
+  window.__toast=toast;
+})();
+document.getElementById('shareBtn').addEventListener('click',async()=>{
+  const url=location.href.split('#')[0];
+  const data={title:'מלך הסופגניות',text:'🍩👑 מלך הסופגניות – משחק שעשיתי! נסו להפוך למלך של השוק:',url};
+  if(navigator.share){try{await navigator.share(data);return}catch(_){return}}
+  try{await navigator.clipboard.writeText(data.text+' '+url);(window.__toast||alert)('הקישור הועתק – הדביקו בוואטסאפ')}
+  catch(_){prompt('העתיקו את הקישור:',url)}
+});
+</script>
+</body>
+</html>

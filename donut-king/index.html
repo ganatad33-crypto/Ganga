@@ -31,6 +31,13 @@ canvas:focus-visible{box-shadow:0 0 0 3px #ffc94a}
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="משחק מלך הסופגניות: דוכן סופגניות וקפה"></canvas></div>
 <div id="rotate">כדאי לסובב את הטלפון לרוחב כדי לשחק בנוח</div>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#120c1d">
+<meta name="apple-mobile-web-app-title" content="מלך הסופגניות">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 #fsBtn{position:absolute;left:29.5%;top:5.6%;transform:translate(-50%,-50%);width:max(32px,3.6%);aspect-ratio:1;border:0;border-radius:10px;background:rgba(20,12,32,.72);color:#ffd34d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:2;box-shadow:0 0 0 1px rgba(255,220,160,.25)}

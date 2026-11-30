@@ -42,7 +42,7 @@ canvas:focus-visible{box-shadow:0 0 0 3px #ffc94a}
 (function(){
   const de=document.documentElement,wrap=document.getElementById('wrap');
   const req=de.requestFullscreen||de.webkitRequestFullscreen;
-  if(!req)return; // iPhone Safari: no fullscreen API
+  window.__fsv=2;
   const b=document.createElement('button');b.id='fsBtn';b.type='button';b.setAttribute('aria-label','מסך מלא');b.title='מסך מלא';
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   wrap.appendChild(b);
@@ -51,7 +51,10 @@ canvas:focus-visible{box-shadow:0 0 0 3px #ffc94a}
   document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',async e=>{e.stopPropagation();
-    try{await req.call(de,{navigationUI:'hide'})}catch(_){return}
+    const ios=/iPhone|iPod/.test(navigator.userAgent);
+    const tip=m=>{let t=document.getElementById('fsTip');if(!t){t=document.createElement('div');t.id='fsTip';t.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);max-width:min(420px,86vw);background:#1c1230;color:#fff3dc;border:1px solid #ffd34d;border-radius:14px;padding:16px 18px;font:16px/1.5 Rubik,Arial,sans-serif;text-align:center;direction:rtl;z-index:9;box-shadow:0 20px 60px rgba(0,0,0,.6)';t.addEventListener('click',()=>t.remove());document.body.appendChild(t)}t.textContent=m;};
+    if(!req){tip(ios?'באייפון: לחצו על כפתור השיתוף בספארי ← "הוסף למסך הבית", ופתחו את המשחק מהאייקון. (לחצו כאן לסגירה)':'הדפדפן הזה לא תומך במסך מלא. פתחו את הקישור ב-Chrome (תפריט ⋮ ← "פתח בדפדפן"). (לחצו כאן לסגירה)');return}
+    try{await req.call(de,{navigationUI:'hide'})}catch(_){tip('לא הצלחנו לעבור למסך מלא. נסו לפתוח את הקישור ב-Chrome. (לחצו כאן לסגירה)');return}
     try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(_){}
   });
 })();

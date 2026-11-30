@@ -30,6 +30,32 @@ canvas:focus-visible{box-shadow:0 0 0 3px #ffc94a}
 </style>
 <div id="wrap"><canvas id="c" tabindex="0" aria-label="משחק מלך הסופגניות: דוכן סופגניות וקפה"></canvas></div>
 <div id="rotate">כדאי לסובב את הטלפון לרוחב כדי לשחק בנוח</div>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+#fsBtn{position:absolute;left:29.5%;top:5.6%;transform:translate(-50%,-50%);width:max(32px,3.6%);aspect-ratio:1;border:0;border-radius:10px;background:rgba(20,12,32,.72);color:#ffd34d;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;z-index:2;box-shadow:0 0 0 1px rgba(255,220,160,.25)}
+#fsBtn svg{width:62%;height:62%}
+#fsBtn:focus-visible{outline:3px solid #ffc94a}
+#fsBtn[hidden]{display:none!important}
+</style>
+<script>
+(function(){
+  const de=document.documentElement,wrap=document.getElementById('wrap');
+  const req=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(!req)return; // iPhone Safari: no fullscreen API
+  const b=document.createElement('button');b.id='fsBtn';b.type='button';b.setAttribute('aria-label','מסך מלא');b.title='מסך מלא';
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  wrap.appendChild(b);
+  const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  const sync=()=>{b.hidden=isFs();setTimeout(()=>window.dispatchEvent(new Event('resize')),150)};
+  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.addEventListener('click',async e=>{e.stopPropagation();
+    try{await req.call(de,{navigationUI:'hide'})}catch(_){return}
+    try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(_){}
+  });
+})();
+</script>
 <script>
 "use strict";
 /* ================= setup ================= */

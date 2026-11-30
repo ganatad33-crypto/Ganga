@@ -267,6 +267,9 @@ const STALLS=[
 ];
 const stallLvl=()=>{let l=0;STALLS.forEach((s,i)=>{if((G.earned||0)>=s.need)l=i});return l};
 const stall=()=>STALLS[stallLvl()];
+/* difficulty: from day 3 a line forms behind the counter, and it grows with the days */
+const maxQueue=d=>d<=2?0:d<=5?1:d<=7?2:d<=9?3:4;
+const QX=i=>1135+i*52;
 function stallInfo(){const l=stallLvl(),nx=STALLS[l+1];return nx?`${STALLS[l].name} · עוד ₪${nx.need-G.earned} ל${nx.name}`:STALLS[l].name+' · רמה מקסימלית'}
 
 function newDay(){
@@ -337,11 +340,14 @@ function genOrder(type){
 function priceOf(o){let p=0;for(const d of o.donuts)p+=10+(d.top?2:0);if(o.drink)p+=DRINKS.find(x=>x.id===o.drink).p;return p}
 function spawn(){
   const used=new Set(P.customers.filter(c=>c.state!=='leave').map(c=>c.slot));
-  const free=[0,1,2].filter(s=>!used.has(s));if(!free.length)return;
-  const slot=pick(free),type=pickType(),vip=type.id==='vip';
-  let pat=Math.max(22,44-P.day*2)*(1+.2*G.upg.patience)*(type.pat||1)*stall().pat;
+  const free=[0,1,2].filter(s=>!used.has(s));
+  const inQ=P.customers.filter(c=>c.state==='queue'||c.state==='toqueue').length;
+  if(!free.length&&inQ>=maxQueue(P.day))return;
+  const queued=!free.length||inQ>0;
+  const slot=queued?-1:pick(free),type=pickType(),vip=type.id==='vip';
+  let pat=Math.max(20,44-P.day*2.2)*(1+.2*G.upg.patience)*(type.pat||1)*stall().pat;
   const order=genOrder(type);pat+=order.donuts.length*4+(order.drink?3:0);
-  P.customers.push({slot,x:1420,state:'enter',pat,max:pat,order,type,look:makeLook(type),vip,anim:rf(0,9),speech:null,speechT:0,happy:false,pop:0});
+  P.customers.push({slot,x:1420,state:queued?'toqueue':'enter',qpat:18+pat*.8,pat,max:pat,order,type,look:makeLook(type),vip,anim:rf(0,9),speech:null,speechT:0,happy:false,pop:0});
 }
 function moodOf(c){if(c.state==='leave')return c.happy?'happy':'angry';const f=c.pat/c.max;return f>.55?'happy':f>.25?'neutral':'angry'}
 const dkey=d=>d.fill+'|'+(d.top||'-');
@@ -463,6 +469,31 @@ function clickTrash(){
   P.plate.donuts=[];P.plate.drink=null;SFX.squish();burst(1205,640,10,['#999','#c9a36b'],{min:30,max:120});
 }
 
+/* ================= ants & bug spray ================= */
+function spawnAnts(){P.ants={x:-40,y:628,state:'march',t:0,eat:0,eaten:0,dead:0,list:Array.from({length:9},(_,i)=>({dx:-(i%3)*18-(i>>1)*7,dy:((i*37)%30)-15,ph:rnd()*6}))};say('נמלים בדרך לסופגניות! לחצו עליהן כדי לרסס');tone(520,.12,'square',.06);tone(420,.12,'square',.06,0,.14)}
+function sprayAnts(){const a=P.ants;if(!a||a.state==='dead')return;a.state='dead';a.dead=0;P.spray={x:a.x+46,y:a.y-46,t:0};
+  for(let i=0;i<24;i++)particles.push({x:a.x+rf(-45,30),y:a.y+rf(-30,12),vx:rf(-50,50),vy:rf(-70,-15),life:rf(.6,1.1),max:1.1,c:'rgba(170,240,205,',s:rf(8,16),g:-20,type:'smoke'});
+  noise(.55,.1,6500,0,.5);floatText('פשש! ריססתם',a.x,a.y-64,'#8ff0b5',24)}
+function drawAnts(){
+  const a=P&&P.ants,g=ctx;
+  if(a){g.save();g.globalAlpha=a.state==='dead'?clamp(1-a.dead,0,1):1;
+    if(a.state!=='dead'){const pul=.5+.5*Math.sin(T*8);g.fillStyle=`rgba(229,65,58,${.18+.18*pul})`;ell(g,a.x-14,a.y,62,30);g.fill();
+      g.fillStyle='#e5413a';ell(g,a.x-14,a.y-46,14,14);g.fill();txt('!',a.x-14,a.y-45,22,'#fff','center',FB,'800')}
+    for(const n of a.list){const walk=a.state!=='dead';const x=a.x+n.dx+(a.state==='eat'?Math.sin(T*6+n.ph)*3:0),y=a.y+n.dy+(walk?Math.sin(T*14+n.ph)*1.2:0);
+      g.save();g.translate(x,y);g.scale(1.5,1.5);if(a.state==='dead')g.rotate(Math.PI+n.ph);
+      g.strokeStyle='#2a1a12';g.lineWidth=1.1;const lg=walk?Math.sin(T*22+n.ph)*2:0;
+      for(const s of[-1,0,1]){g.beginPath();g.moveTo(s*3,0);g.lineTo(s*4+lg,-5);g.moveTo(s*3,0);g.lineTo(s*4-lg,5);g.stroke()}
+      g.fillStyle='#2a1a12';ell(g,-6,0,4,3);g.fill();ell(g,0,0,3,2.3);g.fill();ell(g,5.5,0,3,2.6);g.fill();
+      g.beginPath();g.moveTo(7.5,-1);g.lineTo(11,-4.5);g.moveTo(7.5,1);g.lineTo(11,4.5);g.stroke();g.restore()}
+    g.restore()}
+  if(P&&P.spray){const s=P.spray,sh=Math.sin(s.t*60)*2;g.save();g.translate(s.x+sh,s.y);g.rotate(-.55);
+    const cg=g.createLinearGradient(-12,0,12,0);cg.addColorStop(0,'#a01f2a');cg.addColorStop(.45,'#ff5a66');cg.addColorStop(1,'#8a1822');g.fillStyle=cg;rrp(g,-12,-30,24,52,6);g.fill();
+    g.fillStyle='#d9dde2';rrp(g,-10,-40,20,11,3);g.fill();g.fillStyle='#555';g.fillRect(-14,-37,6,4);
+    g.fillStyle='#fff';rrp(g,-9,-14,18,16,3);g.fill();txt('נמל',0,-6,9,'#a01f2a','center',FB,'800');
+    g.fillStyle=`rgba(190,250,215,${.7*(1-s.t/.7)})`;for(let i=0;i<6;i++){ell(g,-24-i*9,-35+Math.sin(i)*5,4+i*2.2,3+i*1.6);g.fill()}
+    g.restore()}
+}
+
 /* ================= layout ================= */
 function frySlots(){const n=P?P.fryer.length:3,x0=48,x1=312,r=n===4?31:37;return Array.from({length:n},(_,i)=>({x:x0+(x1-x0)*(i+.5)/n,y:536,r}))}
 function rackPos(i){const cap=rackCap(),cols=cap>8?3:2,r=cap>8?21:24;return{x:355+150*((i%cols)+.5)/cols,y:498+Math.floor(i/cols)*50,r}}
@@ -487,7 +518,7 @@ function update(dt){
   if(P.over){P.endT-=dt;if(P.endT<=0)finishDay();return}
   P.t+=dt;
   // spawn
-  if(P.t<P.len-6){P.spawnT-=dt;if(P.spawnT<=0){spawn();P.spawnT=Math.max(3.3,8.6-P.day*.55)*rf(.8,1.2)}}
+  if(P.t<P.len-6){P.spawnT-=dt;if(P.spawnT<=0){spawn();P.spawnT=Math.max(2.6,8.6-P.day*.6)*rf(.8,1.2)}}
   // fryer
   P.fryer.forEach((f,i)=>{if(!f)return;const was=f.t;f.t+=dt;const s=frySlots()[i];
     if(was<fryReady()&&f.t>=fryReady()){tone(990,.12,'sine',.08)}
@@ -501,16 +532,29 @@ function update(dt){
   P.coldRef=P.coldRef.map((t,i)=>{if(t>0&&t-dt<=0){P.coldStock[i]=stockCap();SFX.ding()}return Math.max(0,t-dt)});
   // coffee
   P.spouts.forEach((s,i)=>{if(!s)return;if(!s.done){s.t+=dt;if(s.t>=s.dur){s.done=true;SFX.ding()}}else if(rnd()<dt*4)steam(SPOUTX[i],640)});
+  // ants (from day 2): march to the rack and eat ready donuts until sprayed
+  if(P.day>=2){if(!P.ants){P.antT=(P.antT??rf(14,22))-dt;if(P.antT<=0&&P.t<P.len-12)spawnAnts()}
+    else{const a=P.ants;a.t+=dt;
+      if(a.state==='march'){a.x+=42*dt;if(a.x>=372){a.x=372;a.state='eat'}}
+      else if(a.state==='eat'){a.eat+=dt;if(a.eat>=2.6){a.eat=0;if(P.rack>0){P.rack--;a.eaten++;floatText('הנמלים אכלו סופגנייה!',429,470,'#ff8a8a',22);shakeIt('rack')}}}
+      else{a.dead+=dt;if(a.dead>1){P.ants=null;P.antT=Math.max(16,42-P.day*2.5)*rf(.8,1.2)}}}}
+  if(P.spray){P.spray.t+=dt;if(P.spray.t>.7)P.spray=null}
   // customers
   for(const c of P.customers){
     c.anim+=dt;c.pop=Math.min(1,c.pop+dt*3);if(c.speechT>0)c.speechT-=dt;
+    if(c.state==='toqueue'||c.state==='queue'){const qs=P.customers.filter(q=>q.state==='toqueue'||q.state==='queue');const tx=QX(qs.indexOf(c));
+      if(c.x>tx)c.x-=Math.min(430*dt,c.x-tx);else c.x=Math.min(tx,c.x+200*dt);if(c.state==='toqueue'&&Math.abs(c.x-tx)<1)c.state='queue';
+      c.qpat-=dt;if(c.qpat<=0){c.state='leave';c.fromQ=true;c.happy=false;c.speech=pick(LATE);c.speechT=1.6;P.lost++;say('לקוח נמאס לו ועזב את התור');SFX.angry()}continue}
     if(c.state==='enter'){const tx=SLOTX[c.slot];c.x-=Math.min(430*dt,c.x-tx);if(c.x-tx<1){c.x=tx;c.state='wait';c.pop=0;SFX.bell()}}
     else if(c.state==='wait'){c.waitT=(c.waitT||0)+dt;c.pat-=dt;if(c.pat<=0){c.state='leave';c.happy=false;c.speech=pick(LATE);c.speechT=1.8;P.hearts--;P.combo=0;P.lost++;SFX.angry();P.shake.screen=.3;endFever()}}
-    else{if(c.speechT<=.6)c.x-=400*dt}
+    else{if(c.speechT<=.6)c.x+=(c.fromQ?400:-400)*dt}
   }
-  P.customers=P.customers.filter(c=>c.x>-220);
+  P.customers=P.customers.filter(c=>c.x>-220&&c.x<1700);
+  // first in line steps up to the counter when a spot opens
+  {const used=new Set(P.customers.filter(c=>c.state!=='leave'&&c.slot>=0).map(c=>c.slot));const q=P.customers.find(c=>c.state==='queue');
+   if(q){const free=[0,1,2].filter(s=>!used.has(s));if(free.length){q.slot=free[free.length-1];q.state='enter'}}}
   if(P.hearts<=0&&!P.over){P.over=true;P.endT=1.6;P.fail='hearts';SFX.lose()}
-  if(P.t>=P.len&&!P.over){P.over=true;P.endT=1.4;P.fail=P.money>=P.goal?null:'goal';for(const c of P.customers)if(c.state!=='leave'){c.state='leave';c.happy=true;c.speech='סגור? טוב, מחר';c.speechT=1.4}}
+  if(P.t>=P.len&&!P.over){P.over=true;P.endT=1.4;P.fail=P.money>=P.goal?null:'goal';for(const c of P.customers)if(c.state!=='leave'){if(c.slot<0)c.fromQ=true;c.state='leave';c.happy=true;c.speech='סגור? טוב, מחר';c.speechT=1.4}}
 }
 function finishDay(){
   P.money=Math.round(P.money);const ok=!P.fail;const ratio=P.money/P.goal;
@@ -1119,6 +1163,8 @@ function drawHUD(){
   if(P.combo>=2)txt(`קומבו x${P.combo}`,262,32,19,'#ff9fe0');else txt('לקוחות: '+P.served,262,32,16,'#d9c9ad','center',FB,'600');
   // pause button
   hudPill(18,10,52,44);ctx.fillStyle='#fff3dc';ctx.fillRect(36,22,6,20);ctx.fillRect(47,22,6,20);
+  // line counter
+  {const mq=maxQueue(P.day);if(mq>0){const n=P.customers.filter(c=>c.state==='queue'||c.state==='toqueue').length;hudPill(1110,62,150,32);txt(`בתור: ${n}/${mq}`,1185,78.5,16,n>=mq?'#ff8a8a':'#fff3dc','center',FB,'800')}}
 }
 function drawParticles(){
   const g=ctx;
@@ -1138,6 +1184,7 @@ function drawParticles(){
 
 /* ================= tutorial hint ================= */
 function hint(){
+  if(P.ants&&P.ants.state!=='dead'&&!P.over)return{x:P.ants.x-14,y:P.ants.y-66,t:'רססו את הנמלים!'};
   if(P.day>2||P.over)return null;
   const R=fryReady(),B=fryBurn(),fs=frySlots();
   const burnt=P.fryer.findIndex(f=>f&&f.t>=B);if(burnt>=0)return{x:fs[burnt].x,y:fs[burnt].y-40,t:'נשרף! לחצו כדי לזרוק'};
@@ -1208,7 +1255,11 @@ function drawScene(withStations=true){
   ctx.drawImage(backCache,0,0,W,H);
   drawLights();
   if(G.screen==='title')for(const c of parade)drawCustomer(c);
-  if(P&&G.screen==='play'){const cs=[...P.customers].sort((a,b)=>(a.state==='leave')-(b.state==='leave')).reverse();for(const c of cs)drawCustomer(c)}
+  if(P&&G.screen==='play'){
+    // people waiting in line: smaller, further back on the sidewalk
+    const inLine=P.customers.filter(c=>c.slot<0).sort((a,b)=>b.x-a.x);
+    for(const c of inLine){ctx.save();ctx.translate(c.x,350);ctx.scale(.58,.58);ctx.translate(-c.x,-419);drawCustomer(c);ctx.restore()}
+    const cs=P.customers.filter(c=>c.slot>=0).sort((a,b)=>(a.state==='leave')-(b.state==='leave')).reverse();for(const c of cs)drawCustomer(c)}
   const wg=ctx.createRadialGradient(640,470,40,640,470,520);wg.addColorStop(0,'rgba(255,190,110,.13)');wg.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=wg;ctx.fillRect(0,80,W,380);
   ctx.drawImage(frontCache,0,0,W,H);
 }
@@ -1257,7 +1308,9 @@ function drawIntro(){
   dim(.62);panel(330,120,620,470);const d=P.day;
   txt('יום '+d,640,180,56,'#ffd34d');
   txt(`היעד להיום: ₪${P.goal}`,640,240,28,'#fff3dc','center',FB,'800');
-  txt(`${Math.round(P.len)} שניות • 3 לבבות`,640,276,18,'#d9c9ad','center',FB,'600');
+  txt(`${Math.round(P.len)} שניות • 3 לבבות`+(maxQueue(d)?` • תור עד ${maxQueue(d)}`:''),640,272,18,'#d9c9ad','center',FB,'600');
+  if(d===2)txt('חדש: נמלים! לחצו עליהן כדי לרסס לפני שיאכלו סופגניות',640,294,15,'#ff8a8a','center',FB,'800');
+  if(maxQueue(d)>maxQueue(d-1))txt(d===3?'חדש: לקוחות עומדים בתור!':'התור מתארך והלקוחות ממהרים יותר!',640,294,15,'#ff8a8a','center',FB,'800');
   const nw=[...FILLS.filter(f=>f.d===d).map(f=>({t:'מילוי '+f.name,draw:x=>drawDonut(x,350,26,f.id,null)})),
     ...TOPS.filter(f=>f.d===d).map(f=>({t:f.name,draw:x=>drawDonut(x,350,26,'jam',f.id)})),
     ...DRINKS.filter(f=>f.d===d).map(f=>({t:f.name,draw:x=>drawDrink(f.id,x,378,.75)}))];
@@ -1349,7 +1402,7 @@ function render(){
   else if(G.screen==='play'){
     ctx.save();ctx.translate(sh,0);drawScene();
     for(const c of P.customers){if(c.state==='wait')drawBubble(c);else if(c.speech&&c.speechT>0)drawSpeech(c)}
-    drawStations();ctx.restore();drawHUD();
+    drawStations();drawAnts();ctx.restore();drawHUD();
     if(P.msgT>0){ctx.globalAlpha=clamp(P.msgT*3,0,1);ctx.font=`20px ${FD}`;const w=ctx.measureText(P.msg).width+40;ctx.fillStyle='rgba(25,15,35,.9)';rrp(ctx,640-w/2,368,w,40,20);ctx.fill();txt(P.msg,640,389,20,'#fff3dc');ctx.globalAlpha=1}
     if(!P.intro&&!P.paused)drawHint(hint());
     drawParticles();drawArcadeFX();
@@ -1376,6 +1429,7 @@ window.addEventListener('keydown',e=>{if((e.key==='Escape'||e.key==='p')&&G.scre
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G.screen==='play'&&P&&!P.intro&&!P.over)P.paused=true});
 function playTarget(x,y){
   if(inR(x,y,18,10,52,44))return['pause'];
+  if(P.ants&&P.ants.state!=='dead'&&dist(x,y,P.ants.x-14,P.ants.y)<72)return['ants'];
   for(const c of P.customers)if(c.state==='wait'&&x>c.x-95&&x<c.x+95&&y>84&&y<410)return['cust',c];
   if(dist(x,y,98,665)<54)return['dough'];
   const fs=frySlots();for(let i=0;i<fs.length;i++)if(dist(x,y,fs[i].x,fs[i].y)<fs[i].r+12)return['fry',i];
@@ -1398,6 +1452,7 @@ function clickPlay(x,y){
   const t=playTarget(x,y);if(!t)return;
   switch(t[0]){
     case'pause':P.paused=true;SFX.click();break;
+    case'ants':sprayAnts();break;
     case'cust':serve(t[1]);break;
     case'dough':clickDough();break;
     case'fry':clickFry(t[1]);break;

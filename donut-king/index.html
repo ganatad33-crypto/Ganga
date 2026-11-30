@@ -236,16 +236,26 @@ const DBTN=[930,1005,1080];
 const SPOUTX=[960,1058];
 
 /* ================= state ================= */
-let G={screen:'title',day:1,bank:0,upg:{fryer:0,fryslot:0,coffee:0,rack:0,stock:0,patience:0,tips:0},stars:{},best:0,maxDay:1};
+let G={screen:'title',day:1,bank:0,earned:0,upg:{fryer:0,fryslot:0,coffee:0,rack:0,stock:0,patience:0,tips:0},stars:{},best:0,maxDay:1};
 let P=null; // per-day play state
-function load(){try{const s=JSON.parse(localStorage.getItem('donutKing.v1')||'null');if(s){Object.assign(G,s,{screen:'title'});musicOn=s.musicOn!==false;sfxOn=s.sfxOn!==false}}catch(e){}}
-function save(){try{localStorage.setItem('donutKing.v1',JSON.stringify({day:G.day,bank:G.bank,upg:G.upg,stars:G.stars,best:G.best,maxDay:G.maxDay,musicOn,sfxOn}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('donutKing.v1')||'null');if(s){Object.assign(G,s,{screen:'title'});if(s.earned==null)G.earned=Math.max(s.bank||0,0);musicOn=s.musicOn!==false;sfxOn=s.sfxOn!==false}}catch(e){}}
+function save(){try{localStorage.setItem('donutKing.v1',JSON.stringify({day:G.day,bank:G.bank,earned:G.earned,upg:G.upg,stars:G.stars,best:G.best,maxDay:G.maxDay,musicOn,sfxOn}))}catch(e){}}
 const goalFor=d=>d<=10?Math.round(80+(d-1)*55):575+(d-10)*70;
 const fryReady=()=>4.0*[1,.75,.55][G.upg.fryer];
 const fryBurn=()=>fryReady()+5.5;
 const rackCap=()=>8+4*G.upg.rack;
 const stockCap=()=>8+4*G.upg.stock;
 const unl=a=>a.filter(i=>i.d<=P.day);
+/* stall levels: unlocked by total money earned across all days */
+const STALLS=[
+  {name:'דוכן',sign:'סופגניות',need:0,price:1,pat:1,awn:['#f6f6f3','#c9cdd2'],bonus:''},
+  {name:'מזנון',sign:'המזנון',need:500,price:1.1,pat:1.05,awn:['#fff6ef','#d8343f'],bonus:'מחירים +10% · סבלנות +5%'},
+  {name:'קונדיטוריה',sign:'קונדיטוריה',need:1500,price:1.2,pat:1.1,awn:['#fff3f8','#f06aa0'],bonus:'מחירים +20% · סבלנות +10%'},
+  {name:'ארמון הסופגניות',sign:'הארמון',need:3500,price:1.35,pat:1.15,awn:['#fff4cf','#5b2a86'],bonus:'מחירים +35% · סבלנות +15%'},
+];
+const stallLvl=()=>{let l=0;STALLS.forEach((s,i)=>{if((G.earned||0)>=s.need)l=i});return l};
+const stall=()=>STALLS[stallLvl()];
+function stallInfo(){const l=stallLvl(),nx=STALLS[l+1];return nx?`${STALLS[l].name} · עוד ₪${nx.need-G.earned} ל${nx.name}`:STALLS[l].name+' · רמה מקסימלית'}
 
 function newDay(){
   const d=G.day;
@@ -317,7 +327,7 @@ function spawn(){
   const used=new Set(P.customers.filter(c=>c.state!=='leave').map(c=>c.slot));
   const free=[0,1,2].filter(s=>!used.has(s));if(!free.length)return;
   const slot=pick(free),type=pickType(),vip=type.id==='vip';
-  let pat=Math.max(22,44-P.day*2)*(1+.2*G.upg.patience)*(type.pat||1);
+  let pat=Math.max(22,44-P.day*2)*(1+.2*G.upg.patience)*(type.pat||1)*stall().pat;
   const order=genOrder(type);pat+=order.donuts.length*4+(order.drink?3:0);
   P.customers.push({slot,x:1420,state:'enter',pat,max:pat,order,type,look:makeLook(type),vip,anim:rf(0,9),speech:null,speechT:0,happy:false,pop:0});
 }
@@ -347,7 +357,7 @@ function serve(c){
   }
   if(left){
     const fever=P.fever>0?2:1;
-    const base=Math.round(priceOf(c.order)*(c.type.pay||1)),frac=c.pat/c.max;
+    const base=Math.round(priceOf(c.order)*(c.type.pay||1)*stall().price),frac=c.pat/c.max;
     const tip=Math.round(base*.4*frac*(1+.5*G.upg.tips)*(c.type.tip||1));
     P.combo++;P.bestCombo=Math.max(P.bestCombo,P.combo);
     const cb=P.combo>=3?(P.combo-2)*3:0;
@@ -493,10 +503,10 @@ function update(dt){
 function finishDay(){
   P.money=Math.round(P.money);const ok=!P.fail;const ratio=P.money/P.goal;
   const stars=ok?(ratio>=1.6?3:ratio>=1.3?2:1):0;
-  G.bank+=Math.max(0,P.money);G.best=Math.max(G.best,P.money);
+  const lv0=stallLvl();G.bank+=Math.max(0,P.money);G.earned=(G.earned||0)+Math.max(0,P.money);if(stallLvl()>lv0){P.stallUp=stallLvl();frontCache=null;backCache=null}G.best=Math.max(G.best,P.money);
   P.result={ok,stars,ratio};
   if(ok){G.stars[P.day]=Math.max(G.stars[P.day]||0,stars);G.day=P.day+1;G.maxDay=Math.max(G.maxDay,G.day);SFX.win();if(P.day===10)confetti()}
-  G.screen='dayend';save();
+  G.screen=P.stallUp?'stallup':'dayend';if(P.stallUp)confetti();save();
 }
 function endFever(){if(P&&P.fever>0){P.fever=0;songRate(1)}}
 function confettiBurst(){for(let i=0;i<60;i++)particles.push({x:rf(200,1080),y:rf(-60,0),vx:rf(-60,60),vy:rf(120,260),life:rf(1.6,2.6),max:2.6,c:pick(['#ffd34d','#ff5d8f','#4cf0ff','#7bd389','#fff']),s:rf(4,8),g:60,type:'conf',r:rf(0,6)})}
@@ -581,19 +591,22 @@ function buildFront(){
   g.strokeStyle='rgba(110,65,25,.28)';g.lineWidth=1.2;for(let i=0;i<8;i++){g.beginPath();g.moveTo(0,418+i*5);g.bezierCurveTo(300,414+i*5+r()*6,900,420+i*5-r()*6,W,416+i*5);g.stroke()}
   g.fillStyle='rgba(255,245,225,.65)';g.fillRect(0,410,W,2);
   g.fillStyle='rgba(0,0,0,.3)';g.fillRect(0,456,W,6);
+  if(stallLvl()>=2){g.fillStyle=stallLvl()>=3?'#e2a91a':stall().awn[1];g.fillRect(0,451,W,5)}
   // black metal frames with climbing plants
-  for(const px of[0,1252]){gr=g.createLinearGradient(px,0,px+28,0);gr.addColorStop(0,'#2a2a2d');gr.addColorStop(.5,'#3b3b3f');gr.addColorStop(1,'#19191b');g.fillStyle=gr;g.fillRect(px,70,28,342);
+  for(const px of[0,1252]){gr=g.createLinearGradient(px,0,px+28,0);const gold=stallLvl()>=3;gr.addColorStop(0,gold?'#8a5a00':'#2a2a2d');gr.addColorStop(.5,gold?'#ffd34d':'#3b3b3f');gr.addColorStop(1,gold?'#7a4a00':'#19191b');g.fillStyle=gr;g.fillRect(px,70,28,342);
     for(let y=96;y<404;y+=19){const side=(y/19)%2?1:-1;g.fillStyle=['#3f7d3a','#5aa64c','#2f6430'][(y/19|0)%3];ell(g,px+14+side*10,y,13,8,side*.5);g.fill()}
     g.strokeStyle='#2f6430';g.lineWidth=2;g.beginPath();for(let y=90;y<408;y+=6)g.lineTo(px+14+Math.sin(y*.08)*7,y);g.stroke()}
   // white & grey striped awning
-  for(let i=0;i<W/64;i++){gr=g.createLinearGradient(0,0,0,64);const base=i%2?'#f6f6f3':'#c9cdd2';gr.addColorStop(0,shade(base,-.08));gr.addColorStop(1,base);g.fillStyle=gr;g.fillRect(i*64,0,64,62)}
+  for(let i=0;i<W/64;i++){gr=g.createLinearGradient(0,0,0,64);const AW=stall().awn,base=i%2?AW[0]:AW[1];gr.addColorStop(0,shade(base,-.08));gr.addColorStop(1,base);g.fillStyle=gr;g.fillRect(i*64,0,64,62)}
   g.fillStyle='#ededea';g.fillRect(0,60,W,16);
-  for(let i=0;i<W/64;i++){g.fillStyle=i%2?'#f8f8f6':'#d6d9dd';g.fillRect(i*64,62,64,12)}
+  for(let i=0;i<W/64;i++){const AW=stall().awn;g.fillStyle=i%2?shade(AW[0],.1):shade(AW[1],.15);g.fillRect(i*64,62,64,12)}
   g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,74,W,2);
   g.fillStyle='rgba(235,245,250,.38)';g.fillRect(0,76,W,12);
   g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1;for(let x=40;x<W;x+=150){g.beginPath();g.moveTo(x,76);g.lineTo(x,88);g.stroke()}
   gr=g.createLinearGradient(0,88,0,104);gr.addColorStop(0,'rgba(0,0,0,.16)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,88,W,16);
   g.fillStyle='#b8bcc1';g.fillRect(0,0,W,5);
+  // scalloped valance for upgraded stalls
+  if(stallLvl()>=1){const AW=stall().awn;for(let i=0;i<W/40;i++){g.fillStyle=i%2?AW[0]:AW[1];g.beginPath();g.arc(i*40+20,88,20,0,Math.PI);g.fill()}g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,87,W,2)}
   return c;
 }
 
@@ -1027,7 +1040,7 @@ function cafeSign(x,y,w,label,icon){
 }
 function drawDecor(){
   const g=ctx;
-  cafeSign(116,226,170,'סופגניות',false);
+  cafeSign(116,226,170,stall().sign,false);if(stallLvl()>=3)drawCrown(116,180+Math.sin(T*2)*3,.42);
   cafeSign(1161,226,150,'קפה',true);
   // golden hanukkiah in the shop window: one candle per day
   const lit=P?Math.min(8,P.day):Math.min(8,G.day);
@@ -1051,6 +1064,10 @@ function drawLights(){
   // afternoon -> evening tint over the street
   if(p>0){g.fillStyle=`rgba(255,130,50,${p*.2})`;g.fillRect(0,0,W,440);if(p>.55){g.fillStyle=`rgba(35,25,80,${(p-.55)*.75})`;g.fillRect(0,0,W,440)}}
   drawDecor();
+  // festive pennant string for upgraded stalls
+  if(stallLvl()>=1){const AW=stall().awn,cs=[AW[1],'#ffd34d','#4cc9f0',stallLvl()>=3?'#ffd34d':AW[1],'#7bd389'];const sag=x=>118+Math.sin((x-30)/1220*Math.PI)*16;
+    g.strokeStyle='rgba(40,30,30,.6)';g.lineWidth=1.5;g.beginPath();for(let x=30;x<=1250;x+=10)g.lineTo(x,sag(x));g.stroke();
+    for(let i=0;i<30;i++){const x=40+i*41,y=sag(x);g.fillStyle=cs[i%5];g.beginPath();g.moveTo(x-11,y);g.lineTo(x+11,y);g.lineTo(x,y+20+Math.sin(T*3+i)*2);g.closePath();g.fill()}}
   // Edison bulbs hanging from the awning
   const fv=P&&P.fever>0,on=clamp(.25+p*.85+beat*.35,0,1.3);
   const xs=[70,230,400,560,720,880,1050,1210];
@@ -1199,12 +1216,13 @@ function drawTitle(){
   button(cont?`המשך מיום ${G.day}`:'התחילו לשחק',515,400,250,64,()=>{newDay()});
   button('איך משחקים?',535,484,210,52,()=>{G.screen='howto'},'white');
   if(cont)button('משחק חדש',555,550,170,44,()=>{G.screen='confirmReset'},'teal');
+  txt('הדוכן שלכם: '+stall().name,640,618,16,'#ffd34d','center',FB,'800');
   if(G.best){txt('שיא יומי',700,650,16,'#d9c9ad','center',FB,'600');arcadeNum(String(G.best),610,652,14,'#ffd34d')}
   if(Math.sin(T*5)>0)arcadeNum('INSERT COIN',640,700,12,'#4cf0ff');
 }
 function drawConfirmReset(){drawScene();dim(.7);panel(390,220,500,250);
   txt('להתחיל מההתחלה?',640,280,34,'#fff3dc');txt('הכסף, השדרוגים והימים שעברתם יימחקו.',640,330,18,'#d9c9ad','center',FB);
-  button('כן, משחק חדש',660,380,200,56,()=>{G.day=1;G.bank=0;G.maxDay=1;G.stars={};for(const u in G.upg)G.upg[u]=0;save();newDay()},'gold');
+  button('כן, משחק חדש',660,380,200,56,()=>{G.day=1;G.bank=0;G.earned=0;frontCache=null;backCache=null;G.maxDay=1;G.stars={};for(const u in G.upg)G.upg[u]=0;save();newDay()},'gold');
   button('ביטול',420,380,200,56,()=>{G.screen='title'},'white')}
 function drawHowto(){
   drawScene();dim(.7);panel(150,60,980,600);
@@ -1248,15 +1266,29 @@ function drawDayEnd(){
   if(r.ok&&P.day===10){drawCrown(640,120,.8);txt('אתם מלך הסופגניות!',640,178,44,'#ffd34d')}
   else txt(r.ok?'היום נסגר בהצלחה!':P.fail==='hearts'?'יותר מדי לקוחות כועסים':'לא הגעתם ליעד',640,140,40,r.ok?'#ffd34d':'#ff8a8a');
   for(let i=0;i<3;i++){const s=i<r.stars;drawStar(560+i*80,240,s?32:28,s)}
-  const rows=[['הכנסות היום','₪'+P.money],['מתוכן טיפים','₪'+P.tips],['לקוחות מרוצים',String(P.served)],['לקוחות שהלכו',String(P.lost)],['הקומבו הכי ארוך','x'+P.bestCombo],['בקופה (לשדרוגים)','₪'+G.bank]];
+  const rows=[['הכנסות היום','₪'+P.money],['מתוכן טיפים','₪'+P.tips],['לקוחות מרוצים',String(P.served)],['לקוחות שהלכו',String(P.lost)],['הקומבו הכי ארוך','x'+P.bestCombo],['בקופה (לשדרוגים)','₪'+G.bank],['הדוכן שלכם',stallInfo()]];
   rows.forEach(([a,b],i)=>{const y=300+i*38;ctx.fillStyle=i%2?'rgba(255,255,255,.03)':'rgba(255,255,255,.07)';rrp(ctx,400,y-17,480,34,8);ctx.fill();txt(a,860,y,19,'#f4e8ff','right',FB);txt(b,420,y,20,'#ffd34d','left',FB,'800')});
   if(r.ok){button('לחנות השדרוגים',360+40,560,250,58,()=>{G.screen='shop'},'teal');button(`ליום ${G.day}`,640+30,560,220,58,()=>newDay())}
   else{button('נסו שוב',660,560,220,58,()=>newDay());button('לחנות השדרוגים',400,560,240,58,()=>{G.screen='shop'},'teal')}
+}
+function drawStallUp(){
+  drawScene();dim(.55);const s=STALLS[P.stallUp];panel(340,80,600,560);
+  drawCrown(640,150+Math.sin(T*3)*4,.9);
+  txt('הדוכן שודרג!',640,222,48,'#ffd34d');
+  txt('הרווחתם בסך הכול ₪'+s.need+' ומעלה',640,272,20,'#d9c9ad','center',FB,'600');
+  txtS(s.name,640,345,66,'#fff3dc','#3b1a05',10);
+  txt(s.bonus,640,418,24,'#8ff0b5','center',FB,'800');
+  txt('מראה חדש לדוכן: סוכך, דגלים ושלט',640,460,18,'#f4e8ff','center',FB,'600');
+  const nx=STALLS[P.stallUp+1];
+  if(nx)txt(`השדרוג הבא: ${nx.name} כשתגיעו ל-₪${nx.need}`,640,500,17,'#cdbfe0','center',FB,'600');
+  else txt('הגעתם לרמה הכי גבוהה!',640,500,18,'#ffd34d','center',FB,'800');
+  button('המשך',520,550,240,58,()=>{G.screen='dayend'});
 }
 function drawShop(){
   drawScene();dim(.72);
   txt('חנות השדרוגים',640,60,46,'#ffd34d');
   hudPill(540,92,200,40);txt('בקופה: ₪'+G.bank,640,112,20,'#ffd34d','center',FB,'800');
+  hudPill(820,92,400,40);txt(stallInfo(),1020,112,16,'#fff3dc','center',FB,'800');
   UPG.forEach((u,i)=>{const col=i%4,row=Math.floor(i/4);const cw=280,chh=210,gap=20;
     const n=row===0?4:3,x0=(W-(n*cw+(n-1)*gap))/2,x=x0+(n-1-col)*(cw+gap),y=150+row*(chh+gap);
     panel(x,y,cw,chh);
@@ -1313,6 +1345,7 @@ function render(){
     if(P.intro)drawIntro();else if(P.paused)drawPause();
     drawCRT();return;
   }
+  else if(G.screen==='stallup')drawStallUp();
   else if(G.screen==='dayend')drawDayEnd();
   else if(G.screen==='shop')drawShop();
   drawParticles();drawCRT();

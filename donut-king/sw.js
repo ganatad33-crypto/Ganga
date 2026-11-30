@@ -1,4 +1,4 @@
-const CACHE='donut-king-v1';
+const CACHE='donut-king-v2';
 const ASSETS=['./','index.html','music.mp3','manifest.webmanifest','icon-192.png','icon-512.png',
 'chars/critic_angry.webp',
 'chars/critic_happy.webp',

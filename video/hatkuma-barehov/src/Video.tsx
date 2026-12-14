@@ -4,6 +4,9 @@ import {
   continueRender, delayRender, Easing, random,
 } from 'remotion';
 import data from './data.json';
+import cardsData from './cards.json';
+const TOTAL = cardsData.end;
+const TAIL0 = cardsData.start;
 
 const FPS = 30;
 const W = 1080;
@@ -18,8 +21,15 @@ type Word = {t: string; s: number; e: number};
 type Line = {s: number; e: number; kind: string; lang: string; words: Word[]};
 type Shot = {s: number; e: number; img: string; kb: number[]; trans: string};
 const lines = data.lines as Line[];
-const shots = data.shots as Shot[];
-const sections = data.sections as {s: number; label: string; en: string}[];
+const shots0 = data.shots as Shot[];
+const shots: Shot[] = [
+  ...shots0.slice(0, -1),
+  {...shots0[shots0.length - 1], e: TAIL0},
+  ...(cardsData.cards as any[]).map((c, i) => ({s: c.s - 0.4, e: c.s - 0.4 + (c.e - c.s), img: c.img, trans: 'fade',
+    kb: c.kind === 'final' ? [0, 0, 1.03, 0, 0, 1.09] : [i % 2 ? -12 : 12, 0, 1.06, i % 2 ? 12 : -12, 0, 1.11]})),
+];
+shots[shots.length - 1].e = TOTAL + 1;
+const sections = [...(data.sections as {s: number; label: string; en: string}[]), {s: TAIL0 - 0.4, label: 'תופעת העדר', en: 'THE HERD'}];
 const hits = data.hits as number[];
 const beats = data.beats as number[];
 const strong = data.strong as number[];
@@ -97,8 +107,9 @@ const Stage: React.FC<{t: number; frame: number}> = ({t, frame}) => {
   const b = bridgeAmt(t);
 
   // beat pulse + cut punch
-  const beatP = pulseAt(beats, t, 0.12) * (1 - b);
-  const strongP = pulseAt(strong, t, 0.18) * (1 - b);
+  const calm = t >= TAIL0 - 0.4 ? 0 : 1;
+  const beatP = pulseAt(beats, t, 0.12) * (1 - b) * calm;
+  const strongP = pulseAt(strong, t, 0.18) * (1 - b) * calm;
   const punch = shot.trans === 'cut' ? interpolate(since, [0, 0.35], [0.07, 0], {extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)}) : 0;
   const scale = 1 + 0.012 * beatP + 0.02 * strongP + punch;
 
@@ -111,7 +122,7 @@ const Stage: React.FC<{t: number; frame: number}> = ({t, frame}) => {
   const hitFlash = 0.35 * Math.max(0, hitP - 0.6) / 0.4;
 
   // crossfade for 'fade' shots
-  const fadeIn = shot.trans === 'fade' ? interpolate(since, [0, 1.0], [0, 1], {extrapolateRight: 'clamp'}) : 1;
+  const fadeIn = shot.trans === 'fade' ? interpolate(since, [0, calm ? 1.0 : 0.5], [0, 1], {extrapolateRight: 'clamp'}) : 1;
 
   const grade = `saturate(${1.12 - 0.1 * b}) contrast(1.08) sepia(${0.25 * b}) brightness(${1 + 0.06 * strongP})`;
   const grain = Math.floor(frame / 2) % 6;
@@ -130,6 +141,8 @@ const Stage: React.FC<{t: number; frame: number}> = ({t, frame}) => {
           </>
         ) : null}
       </div>
+      {/* tail dim */}
+      <div style={{position: 'absolute', inset: 0, background: '#000', opacity: calm ? 0 : 0.22}} />
       {/* vignette */}
       <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)'}} />
       {/* light leak */}
@@ -194,14 +207,16 @@ const Header: React.FC<{t: number; frame: number}> = ({t, frame}) => {
 // ---------- progress bar ----------
 const Progress: React.FC<{t: number}> = ({t}) => (
   <div style={{position: 'absolute', top: IMG_TOP - 8, left: 0, width: W, height: 6, background: 'rgba(255,255,255,0.15)'}}>
-    <div style={{width: `${(t / data.duration) * 100}%`, height: '100%', background: `linear-gradient(90deg, ${BLUE}, #fff)`, boxShadow: `0 0 14px ${BLUE}`}} />
+    <div style={{width: `${(t / TOTAL) * 100}%`, height: '100%', background: `linear-gradient(90deg, ${BLUE}, #fff)`, boxShadow: `0 0 14px ${BLUE}`}} />
   </div>
 );
 
 // ---------- equalizer strip under image ----------
 const EQ: React.FC<{frame: number; t: number}> = ({frame, t}) => {
-  const row = spec[Math.min(spec.length - 1, frame)] || '';
-  const vals = row.split('').map((c) => parseInt(c, 36) / 35);
+  const row = frame < spec.length ? spec[frame] : '';
+  const fadeOut = frame < spec.length ? 1 : 0;
+  const vals = fadeOut ? row.split('').map((c) => parseInt(c, 36) / 35)
+    : Array.from({length: 14}, (_, i) => 0.06 + 0.05 * (1 + Math.sin(t * 1.3 + i * 0.7)));
   const n = vals.length;
   const mirrored = [...vals.slice().reverse(), ...vals];
   const bw = W / mirrored.length;
@@ -278,7 +293,7 @@ const Lyrics: React.FC<{t: number}> = ({t}) => {
 // ---------- intro hook overlay (outside image, top) ----------
 const HookCard: React.FC<{t: number; frame: number}> = ({t, frame}) => {
   const first = lines[0].s;
-  const end0 = data.duration - 4.3;
+  const end0 = 1e9;
   const isStart = t < first - 0.1;
   const isEnd = t >= end0;
   if (!isStart && !isEnd) return null;
@@ -297,11 +312,77 @@ const HookCard: React.FC<{t: number; frame: number}> = ({t, frame}) => {
   );
 };
 
+const KeyText: React.FC<{text: string; k: string; pop: number}> = ({text, k, pop}) => {
+  const i = k ? text.indexOf(k) : -1;
+  if (i < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, i)}
+      <span style={{display: 'inline-block', color: YEL, fontSize: '1.9em', lineHeight: 1, direction: 'ltr', unicodeBidi: 'isolate',
+        transform: `scale(${pop})`, textShadow: '0 0 30px rgba(255,214,10,0.45)'}}>{k}</span>
+      {text.slice(i + k.length)}
+    </>
+  );
+};
+
+const Cards: React.FC<{t: number}> = ({t}) => {
+  const c = (cardsData.cards as any[]).find((x) => t >= x.s - 0.35 && t < x.e - 0.05);
+  if (!c) return null;
+  const age = t - (c.s - 0.35);
+  const inP = spring({frame: Math.round(age * FPS), fps: FPS, config: {damping: 16, stiffness: 150}});
+  const isLast = c === cardsData.cards[cardsData.cards.length - 1];
+  const outP = isLast ? 1 : interpolate(t, [c.e - 0.4, c.e - 0.05], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const pop = spring({frame: Math.round((age - 0.35) * FPS), fps: FPS, config: {damping: 9, stiffness: 180}});
+  const box: React.CSSProperties = {background: 'rgba(6,8,14,0.80)', borderRadius: 28, border: '1px solid rgba(255,255,255,0.12)',
+    borderRight: `10px solid ${YEL}`, padding: '50px 56px 40px', width: 920, boxShadow: '0 30px 80px rgba(0,0,0,0.55)', direction: 'rtl', textAlign: 'right'};
+  const wrap: React.CSSProperties = {position: 'absolute', left: 0, top: IMG_TOP, width: W, height: IMG_SIZE, display: 'flex', alignItems: 'center', justifyContent: 'center',
+    opacity: inP * outP, transform: `translateY(${(1 - inP) * 40}px) scale(${0.95 + 0.05 * inP})`};
+  const total = cardsData.cards.length - 1;
+  if (c.kind === 'final') {
+    const ln = (k: number) => spring({frame: Math.round((age - 0.3 - k * 0.55) * FPS), fps: FPS, config: {damping: 14, stiffness: 150}});
+    return (
+      <div style={wrap}>
+        <div style={{...box, textAlign: 'center', borderRight: '1px solid rgba(255,255,255,0.12)', borderBottom: `10px solid ${YEL}`}}>
+          {c.lines.map((l: string, k: number) => {
+            const p = ln(k);
+            const last = k === c.lines.length - 1;
+            return (
+              <div key={k} style={{fontFamily: 'Heebo', fontWeight: 900, color: last ? YEL : '#fff', fontSize: last ? 150 : k === 2 ? 66 : 54, lineHeight: last ? 1.1 : 1.35,
+                marginTop: last ? 14 : 0, opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 30}px) scale(${last ? Math.max(0.9, 1 + 0.6 * (1 - p)) : 1})`,
+                textShadow: last ? '0 0 40px rgba(255,214,10,0.5)' : 'none'}}>{l}</div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+  const len = c.body.length;
+  const size = len > 150 ? 44 : len > 95 ? 50 : 58;
+  return (
+    <div style={wrap}>
+      <div style={box}>
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22}}>
+          <div style={{fontFamily: 'Heebo', fontWeight: 800, fontSize: 32, color: YEL}}>{c.kicker}</div>
+          <div style={{display: 'flex', gap: 8, direction: 'rtl'}}>
+            {Array.from({length: total}, (_, i) => (
+              <div key={i} style={{width: i + 1 === c.n ? 30 : 10, height: 10, borderRadius: 5, background: i + 1 <= c.n ? YEL : 'rgba(255,255,255,0.25)'}} />
+            ))}
+          </div>
+        </div>
+        <div style={{fontFamily: 'Heebo', fontWeight: 900, fontSize: size, color: '#fff', lineHeight: 1.38}}>
+          <KeyText text={c.body} k={c.key} pop={Math.max(0.9, 1 + 0.5 * (1 - pop))} />
+        </div>
+        <div style={{fontFamily: 'Heebo', fontWeight: 400, fontSize: 24, color: 'rgba(255,255,255,0.6)', marginTop: 28, direction: 'rtl'}}>{c.source}</div>
+      </div>
+    </div>
+  );
+};
+
 const Credit: React.FC<{t: number}> = ({t}) => {
-  const o = interpolate(t, [data.duration - 6, data.duration - 5], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const o = interpolate(t, [TOTAL - 4.5, TOTAL - 3.5], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   if (o <= 0) return null;
   return (
-    <div style={{position: 'absolute', top: LYR_TOP + 300, width: W, textAlign: 'center', opacity: o * 0.6, fontFamily: 'Heebo', fontWeight: 400, fontSize: 26, color: '#fff', direction: 'ltr', letterSpacing: 2}}>
+    <div style={{position: 'absolute', top: LYR_TOP + 250, width: W, textAlign: 'center', opacity: o * 0.6, fontFamily: 'Heebo', fontWeight: 400, fontSize: 26, color: '#fff', direction: 'ltr', letterSpacing: 2}}>
       AI · Dreamina + Suno
     </div>
   );
@@ -318,7 +399,7 @@ export const Main: React.FC = () => {
         <filter id="red"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" /></filter>
         <filter id="cyan"><feColorMatrix type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" /></filter>
       </svg>
-      <Audio src={staticFile('song.mp3')} />
+      <Audio src={staticFile('song_ext.wav')} />
       <Background t={t} shot={shots[idx]} />
       <Header t={t} frame={frame} />
       <Progress t={t} />
@@ -326,6 +407,7 @@ export const Main: React.FC = () => {
       <EQ frame={frame} t={t} />
       <Lyrics t={t} />
       <HookCard t={t} frame={frame} />
+      <Cards t={t} />
       <Credit t={t} />
     </AbsoluteFill>
   );

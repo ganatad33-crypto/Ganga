@@ -4,3 +4,4 @@ node_modules/
 output/*.mp4
 video/**/node_modules/
 video/**/*.mp4
+video/**/song_ext.wav

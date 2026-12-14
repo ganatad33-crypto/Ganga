@@ -1,7 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, Audio, Composition, continueRender, delayRender, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Ball, bounce, C} from './parts';
-import {FactsScene, HistoryScene, HowToScene, IntroScene, IsraelStarsScene, LEAD, OutroScene, PointsScene, Wipe, WordsScene, WorldStarsScene} from './scenes';
+import {FactsScene, HistoryScene, IntroScene, LEAD, OutroScene, Wipe} from './scenes';
+import {HowToScene, IsraelStarsScene, PointsScene, WordsScene, WorldStarsScene} from './scenes2';
 
 const FPS = 30;
 

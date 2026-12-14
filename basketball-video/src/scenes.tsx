@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig, Easing} from 'remotion';
+import {Stick, Triptych} from './footage';
 import {Ball, BigText, bounce, C, Card, clamp, Confetti, Court, FONT, Hoop, Player, Pop, Sunburst, useSec, useSpringAt} from './parts';
 
 /** narration starts this many seconds into every scene */
@@ -33,8 +34,15 @@ export const IntroScene: React.FC<{presenters: string[]; namesAt: number; nameTi
   const ns = (i: number) => namesAt + 0.3 + (nameTimes[i] ?? 0.2 + i * 0.35);
   return (
     <AbsoluteFill>
-      <Sunburst c1={C.orange} c2={C.yellow} />
       <div style={{opacity: namesOut}}>
+        <Triptych
+          dim={0.45}
+          clips={[
+            {src: 'v0', from: 28, at: 0, dur: 6, label: '🏀', color: C.orange},
+            {src: 'v2', from: 24.6, at: 0, dur: 6, label: '🔥', color: C.yellow},
+            {src: 'v0', from: 84, at: 0, dur: 6, label: '⭐', color: C.pink},
+          ]}
+        />
         <Pop at={v(0.2)} style={{...center, left: 0, right: 0, top: 70}}>
           <BigText size={110} color={C.yellow}>
             שָׁלוֹם כִּתָּה ג'!
@@ -70,6 +78,12 @@ export const IntroScene: React.FC<{presenters: string[]; namesAt: number; nameTi
                 </Card>
               </Pop>
             ))}
+          </div>
+          <div style={{position: 'absolute', left: 120, top: 620}}>
+            <Stick pose="cheer" size={330} color="white" />
+          </div>
+          <div style={{position: 'absolute', right: 120, top: 620}}>
+            <Stick pose="cheer" size={330} color="white" seed={2} flip />
           </div>
           <div style={{position: 'absolute', left: 860, top: 850}}>
             <Ball size={180} mood="wink" rotate={Math.sin(t * 3) * 10} squash={bounce(t, 0.5, 0).squash} />
@@ -561,6 +575,9 @@ export const FactsScene: React.FC = () => {
           <div style={{position: 'absolute', left: 120, top: 640}}>
             <Ball size={220} mood={t > v(7.1) ? 'laugh' : 'wow'} blinkSeed={7} />
           </div>
+          <div style={{position: 'absolute', right: 150, top: 560}}>
+            <Stick pose={t > v(6.9) ? 'facepalm' : 'stand'} size={380} face={t > v(6.9) ? 'wow' : 'happy'} ball={false} />
+          </div>
         </AbsoluteFill>
       )}
       {part === 1 && (
@@ -580,6 +597,12 @@ export const FactsScene: React.FC = () => {
               נְקֻדּוֹת! 💯
             </BigText>
           </Pop>
+          <div style={{position: 'absolute', left: 140, top: 520}}>
+            <Stick pose={t > v(11.6) ? 'jump' : 'stand'} size={400} ball={false} />
+          </div>
+          <div style={{position: 'absolute', right: 140, top: 520}}>
+            <Stick pose={t > v(11.6) ? 'cheer' : 'stand'} size={400} seed={3} flip ball={false} />
+          </div>
           <Confetti at={v(11.6)} count={80} />
         </AbsoluteFill>
       )}
@@ -644,9 +667,9 @@ export const OutroScene: React.FC = () => {
   const sStart = v(12.6),
     sEnd = sStart + 0.8;
   const p = interpolate(t, [sStart, sEnd], [0, 1], clamp);
-  const bx = interpolate(p, [0, 1], [420, 1380]);
-  let by = 760 - Math.sin(p * Math.PI) * 520 + p * (300 - 760);
-  if (t > sEnd) by = 300 + (t - sEnd) * 900;
+  const bx = interpolate(p, [0, 1], [420, 1660]);
+  let by = 760 - Math.sin(p * Math.PI) * 520 + p * (513 - 760);
+  if (t > sEnd) by = 513 + (t - sEnd) * 900;
   const rec = [
     {at: v(1.3), txt: '5 שַׂחְקָנִים', c: C.orange},
     {at: v(3.2), txt: 'סַל = 2', c: C.sky},
@@ -655,7 +678,28 @@ export const OutroScene: React.FC = () => {
   ];
   return (
     <AbsoluteFill>
-      <Sunburst c1={challenge ? C.orange : C.blue} c2={challenge ? C.yellow : '#2B4FB8'} />
+      {!challenge && (
+        <Triptych
+          dim={0.55}
+          clips={[
+            {src: 'v3', from: 20, at: 0, dur: 9, label: '💚', color: C.green},
+            {src: 'v1', from: 6, at: 0, dur: 9, label: '💛', color: C.yellow},
+            {src: 'v3', from: 0, at: 0, dur: 9, label: '👏', color: C.green},
+          ]}
+        />
+      )}
+      {challenge && (
+        <Sequence from={Math.round(v(7.7) * 30)} layout="none">
+          <Triptych
+            dim={0.35}
+            clips={[
+              {src: 'v3', from: 30, at: 0, dur: 9, label: '🏀', color: C.orange},
+              {src: 'v0', from: 118, at: 0, dur: 9, label: '🔥', color: C.yellow},
+              {src: 'v3', from: 38, at: 0, dur: 9, label: '🏆', color: C.orange},
+            ]}
+          />
+        </Sequence>
+      )}
       {!challenge && (
         <AbsoluteFill>
           <Pop at={v(0.1)} style={{...center, left: 0, right: 0, top: 50}}>
@@ -686,7 +730,7 @@ export const OutroScene: React.FC = () => {
               <div style={{fontSize: 90, fontWeight: 700, color: C.ink}}>🏀 תַּחֲרוּת קְלִיעוֹת 🏀</div>
             </Card>
           </Pop>
-          <div style={{position: 'absolute', left: 1230, top: 140}}>
+          <div style={{position: 'absolute', left: 1500, top: 300}}>
             <Hoop size={320} swishAt={sEnd} />
           </div>
           <div style={{position: 'absolute', left: bx - 100, top: by - 200}}>

@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "studio": "remotion studio",
+    "render": "remotion render Basketball out/basketball.mp4 --codec=h264 --crf=20"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +17,6 @@
     "react-dom": "^18.3.1",
     "remotion": "^4.0.550",
     "typescript": "^7.0.2"
-  }
+  },
+  "private": true
 }

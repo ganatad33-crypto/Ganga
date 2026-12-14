@@ -8,9 +8,12 @@ C = [
 ]
 FINAL = ["העדר זה לא \"הם\". זה כולנו.", "השאלה היא רק מי מוביל, ולאן.", "מי נתן לכם כוח?", "אנחנו."]
 start = 176.6
-t = start; cards = []
+POS = {'הניסוי': 13.0, 'זה לא השתנה': 61.8, 'מי מוביל': 100.4, 'מה שובר את העדר': 114.9, 'והכבשים?': 172.4}
+cards = []
 for i, (kick, body, src, key, dur, img) in enumerate(C):
-    cards.append({'kind': 'card', 'n': i + 1, 'kicker': kick, 'body': body, 'source': src, 'key': key, 's': round(t, 3), 'e': round(t + dur, 3), 'img': img}); t += dur
+    s0 = POS[kick]
+    cards.append({'kind': 'card', 'n': i + 1, 'kicker': kick, 'body': body, 'source': src, 'key': key, 's': s0, 'e': round(s0 + dur, 3), 'img': img})
+t = start
 cards.append({'kind': 'final', 'lines': FINAL, 's': round(t, 3), 'e': round(t + 5.0, 3), 'img': '2471'}); t += 5.0
 json.dump({'start': start, 'end': round(t, 3), 'cards': cards}, open('vid/src/cards.json', 'w'), ensure_ascii=False, indent=1)
 print('tail length', round(t - start, 2), 'end', round(t, 2))

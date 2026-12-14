@@ -25,7 +25,7 @@ const shots0 = data.shots as Shot[];
 const shots: Shot[] = [
   ...shots0.slice(0, -1),
   {...shots0[shots0.length - 1], e: TAIL0},
-  ...(cardsData.cards as any[]).map((c, i) => ({s: c.s - 0.4, e: c.s - 0.4 + (c.e - c.s), img: c.img, trans: 'fade',
+  ...(cardsData.cards as any[]).filter((c) => c.s >= TAIL0 - 0.01).map((c, i) => ({s: c.s - 0.4, e: c.s - 0.4 + (c.e - c.s), img: c.img, trans: 'fade',
     kb: c.kind === 'final' ? [0, 0, 1.03, 0, 0, 1.09] : [i % 2 ? -12 : 12, 0, 1.06, i % 2 ? 12 : -12, 0, 1.11]})),
 ];
 shots[shots.length - 1].e = TOTAL + 1;
@@ -299,15 +299,15 @@ const HookCard: React.FC<{t: number; frame: number}> = ({t, frame}) => {
   if (!isStart && !isEnd) return null;
   const age = isStart ? t : t - end0;
   const out = isStart ? interpolate(t, [first - 0.45, first - 0.1], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'}) : 1;
-  const a = spring({frame: Math.round(age * FPS), fps: FPS, config: {damping: 12, stiffness: 170}});
-  const b = spring({frame: Math.round(age * FPS) - 14, fps: FPS, config: {damping: 10, stiffness: 200}});
-  const top = isStart ? 'מי נתן להם' : 'התקומה ברחוב';
-  const bot = isStart ? 'את הכוח?' : 'אנחנו.';
+  const a = spring({frame: Math.round(age * FPS) + 8, fps: FPS, config: {damping: 12, stiffness: 170}});
+  const b = spring({frame: Math.round(age * FPS) + 3, fps: FPS, config: {damping: 10, stiffness: 200}});
+  const top = 'למה בשליש מהפעמים';
+  const bot = 'אנחנו הולכים אחרי העדר?';
   return (
     <div style={{position: 'absolute', top: LYR_TOP + 30, left: 0, width: W, height: 250, opacity: out, direction: 'rtl', textAlign: 'center'}}>
       <div style={{fontFamily: 'Secular One', fontSize: 64, color: '#fff', transform: `translateY(${(1 - a) * 50}px)`, opacity: a, textShadow: '0 4px 18px rgba(0,0,0,0.8)'}}>{top}</div>
-      <div style={{display: 'inline-block', marginTop: 10, fontFamily: 'Secular One', fontSize: 92, color: '#fff', background: isStart ? RED : BLUE, padding: '0 28px 6px',
-        transform: `scale(${Math.max(0.9, 1 + 0.8 * (1 - b))}) rotate(-2deg)`, opacity: Math.min(1, b * 1.5), boxShadow: '10px 10px 0 rgba(0,0,0,0.5)'}}>{bot}</div>
+      <div style={{display: 'inline-block', marginTop: 10, fontFamily: 'Secular One', fontSize: 70, color: '#fff', background: isStart ? RED : BLUE, padding: '0 28px 6px',
+        transform: `scale(${Math.max(0.92, 1 + 0.25 * (1 - b))}) rotate(-2deg)`, opacity: Math.min(1, 0.4 + b), boxShadow: '10px 10px 0 rgba(0,0,0,0.5)'}}>{bot}</div>
     </div>
   );
 };
@@ -378,6 +378,23 @@ const Cards: React.FC<{t: number}> = ({t}) => {
   );
 };
 
+const Disclaimer: React.FC<{t: number}> = ({t}) => {
+  const T1 = 0.4, T2 = 12.4;
+  if (t < T1 - 0.1 || t > T2 + 0.5) return null;
+  const inP = spring({frame: Math.round((t - T1) * FPS), fps: FPS, config: {damping: 18, stiffness: 140}});
+  const out = interpolate(t, [T2, T2 + 0.4], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  return (
+    <div style={{position: 'absolute', top: IMG_TOP + IMG_SIZE, left: 0, width: W, height: 66, background: 'rgba(5,7,13,0.96)',
+      borderTop: `3px solid ${RED}`, display: 'flex', alignItems: 'center', direction: 'rtl', overflow: 'hidden', opacity: out,
+      transform: `translateY(${(1 - inP) * -20}px)`, clipPath: `inset(0 0 0 ${(1 - inP) * 100}%)`}}>
+      <div style={{background: RED, color: '#fff', fontFamily: 'Heebo', fontWeight: 900, fontSize: 28, height: '100%', display: 'flex', alignItems: 'center', padding: '0 22px', flexShrink: 0}}>הבהרה</div>
+      <div style={{fontFamily: 'Heebo', fontWeight: 800, fontSize: 30, color: '#fff', padding: '0 18px', whiteSpace: 'nowrap'}}>
+        {data.disclaimer}
+      </div>
+    </div>
+  );
+};
+
 const Credit: React.FC<{t: number}> = ({t}) => {
   const o = interpolate(t, [TOTAL - 4.5, TOTAL - 3.5], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   if (o <= 0) return null;
@@ -405,6 +422,7 @@ export const Main: React.FC = () => {
       <Progress t={t} />
       <Stage t={t} frame={frame} />
       <EQ frame={frame} t={t} />
+      <Disclaimer t={t} />
       <Lyrics t={t} />
       <HookCard t={t} frame={frame} />
       <Cards t={t} />

@@ -15,7 +15,7 @@ const center: React.CSSProperties = {position: 'absolute', display: 'flex', alig
 export const IntroScene: React.FC<{presenters: string[]; namesAt: number; nameTimes: number[]}> = ({presenters, namesAt, nameTimes}) => {
   const t = useSec();
   // ball flies in from left, bounces, then shoots into hoop at 3.6s
-  const shootStart = v(3.2);
+  const shootStart = v(3.6);
   const shootEnd = shootStart + 0.9;
   let bx: number, by: number, squash = 0, rot = t * 300;
   if (t < shootStart) {
@@ -26,10 +26,10 @@ export const IntroScene: React.FC<{presenters: string[]; namesAt: number; nameTi
   } else {
     const p = interpolate(t, [shootStart, shootEnd], [0, 1], clamp);
     bx = interpolate(p, [0, 1], [520, 1440]);
-    by = 760 - Math.sin(p * Math.PI) * 560 + p * (330 - 760);
+    by = 760 - Math.sin(p * Math.PI) * 400 + p * (330 - 760);
     if (t > shootEnd) by = 330 + (t - shootEnd) * 900;
   }
-  const titleS = useSpringAt(v(3.3), {damping: 8, stiffness: 160});
+  const titleS = useSpringAt(v(3.7), {damping: 8, stiffness: 160});
   const namesOut = interpolate(t, [namesAt - 0.4, namesAt], [1, 0], clamp);
   const ns = (i: number) => namesAt + 0.3 + (nameTimes[i] ?? 0.2 + i * 0.35);
   return (
@@ -45,7 +45,7 @@ export const IntroScene: React.FC<{presenters: string[]; namesAt: number; nameTi
         />
         <Pop at={v(0.2)} style={{...center, left: 0, right: 0, top: 70}}>
           <BigText size={110} color={C.yellow}>
-            שָׁלוֹם כִּתָּה ג'!
+            שָׁלוֹם כִּתָּה ג'3!
           </BigText>
         </Pop>
         <div style={{position: 'absolute', left: 1290, top: 180}}>

@@ -24,7 +24,7 @@ const buildScenes = (p: Props): SceneDef[] => {
       el: <IntroScene presenters={p.presenters} namesAt={namesAt} nameTimes={p.nameTimes} />,
       sfx: [
         [0.3, 'bounce'], [0.85, 'bounce'], [1.4, 'bounce'], [1.95, 'bounce'], [2.5, 'bounce'], [3.05, 'bounce'],
-        [v(3.2), 'whoosh'], [v(4.1), 'swish'], [v(4.15), 'cheer', 0.5], [namesAt, 'whoosh'],
+        [v(3.6), 'whoosh'], [v(4.5), 'swish'], [v(4.55), 'cheer', 0.5], [namesAt, 'whoosh'],
         ...p.presenters.map((_, i): Sfx => [namesAt + 0.3 + (p.nameTimes[i] ?? 0.2 + i * 0.35), 'pop']),
       ],
     },

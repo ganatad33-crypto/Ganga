@@ -167,10 +167,10 @@ export const BasketballVideo: React.FC<Props> = (p) => {
 };
 
 const defaultProps: Props = {
-  presenters: ['יָאִיר', 'אָרָד', 'בָּרִי', 'נִיל'],
+  presenters: ['ארד', 'ניל', 'יאיר', 'ברי'],
   namesVo: 'vo/01b_names.mp3',
-  namesVoSec: 6.0,
-  nameTimes: [2.24, 3.04, 4.04, 5.28],
+  namesVoSec: 4.8,
+  nameTimes: [1.81, 2.45, 3.2, 3.95],
 };
 
 export const RemotionRoot: React.FC = () => (

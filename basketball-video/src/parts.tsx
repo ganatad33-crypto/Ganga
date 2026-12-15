@@ -54,13 +54,25 @@ export const Ball: React.FC<{
   return (
     <svg width={size} height={size} viewBox="-110 -110 220 220" style={{overflow: 'visible', transform: `scale(${sx}, ${sy})`, transformOrigin: '50% 100%'}}>
       <defs>
-        <radialGradient id={`bg${blinkSeed}`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#FFB067" />
-          <stop offset="55%" stopColor={C.orange} />
-          <stop offset="100%" stopColor={C.orangeDark} />
+        <radialGradient id={`bg${blinkSeed}`} cx="34%" cy="28%" r="80%">
+          <stop offset="0%" stopColor="#FFC58A" />
+          <stop offset="40%" stopColor={C.orange} />
+          <stop offset="85%" stopColor={C.orangeDark} />
+          <stop offset="100%" stopColor="#7A2E05" />
         </radialGradient>
+        <radialGradient id={`rim${blinkSeed}`} cx="50%" cy="50%" r="50%">
+          <stop offset="70%" stopColor="rgba(0,0,0,0)" />
+          <stop offset="100%" stopColor="rgba(60,15,0,0.45)" />
+        </radialGradient>
+        <radialGradient id={`spec${blinkSeed}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.85)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+        </radialGradient>
+        <filter id={`sh${blinkSeed}`} x="-50%" y="-200%" width="200%" height="500%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
       </defs>
-      <ellipse cx="0" cy="104" rx={70 * (1 + squash)} ry="10" fill="rgba(0,0,0,0.18)" />
+      <ellipse cx="0" cy="106" rx={74 * (1 + squash)} ry="13" fill="rgba(0,0,0,0.35)" filter={`url(#sh${blinkSeed})`} />
       <g transform={`rotate(${rotate})`}>
         <circle r="100" fill={`url(#bg${blinkSeed})`} stroke="#7A2E05" strokeWidth="5" />
         <path d="M-100 0 H100" stroke="#5B2203" strokeWidth="6" fill="none" />
@@ -68,6 +80,8 @@ export const Ball: React.FC<{
         <path d="M-70 -71 Q-25 0 -70 71" stroke="#5B2203" strokeWidth="6" fill="none" />
         <path d="M70 -71 Q25 0 70 71" stroke="#5B2203" strokeWidth="6" fill="none" />
       </g>
+      <circle r="100" fill={`url(#rim${blinkSeed})`} />
+      <ellipse cx="-42" cy="-52" rx="34" ry="22" transform="rotate(-35 -42 -52)" fill={`url(#spec${blinkSeed})`} />
       {face && (
         <g>
           <ellipse cx="-34" cy="-18" rx="24" ry={28 * blink} fill="white" stroke={C.ink} strokeWidth="4" />
@@ -112,7 +126,16 @@ export const Hoop: React.FC<{size?: number; swishAt?: number | null}> = ({size =
   const wob = Math.sin((t - (swishAt ?? 0)) * 30) * 10 * k;
   return (
     <svg width={size} height={size} viewBox="0 0 300 300" style={{overflow: 'visible'}}>
-      <rect x="20" y="10" width="260" height="170" rx="14" fill="white" stroke={C.ink} strokeWidth="7" />
+      <defs>
+        <linearGradient id="board" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#DCE3EC" />
+        </linearGradient>
+      </defs>
+      <rect x="30" y="22" width="260" height="170" rx="14" fill="#94A3B8" stroke={C.ink} strokeWidth="7" />
+      <rect x="20" y="10" width="260" height="170" rx="14" fill="url(#board)" stroke={C.ink} strokeWidth="7" />
+      <path d="M40 22 L120 22 L60 120 L32 120 Z" fill="white" opacity="0.5" />
+      <path d="M88 200 A62 12 0 0 1 212 200" fill="none" stroke="#8A3A06" strokeWidth="10" />
       <rect x="105" y="80" width="90" height="70" fill="none" stroke={C.red} strokeWidth="7" />
       <rect x="140" y="178" width="20" height="18" fill="#9CA3AF" />
       {/* net */}
@@ -127,7 +150,8 @@ export const Hoop: React.FC<{size?: number; swishAt?: number | null}> = ({size =
           <path key={`s${i}`} d={`M${x} 0 L${x * 0.55 + wob * 0.3} 80`} stroke="#CBD5E1" strokeWidth="1.5" />
         ))}
       </g>
-      <ellipse cx="150" cy="200" rx="62" ry="12" fill="none" stroke={C.orangeDark} strokeWidth="10" />
+      <path d="M88 200 A62 12 0 0 0 212 200" fill="none" stroke={C.orangeDark} strokeWidth="11" />
+      <path d="M96 204 A56 9 0 0 0 204 204" fill="none" stroke="#FFB067" strokeWidth="3" opacity="0.8" />
     </svg>
   );
 };
@@ -184,11 +208,20 @@ export const Pop: React.FC<{at: number; children: React.ReactNode; style?: React
 }) => {
   const s = useSpringAt(at, {damping: 10, stiffness: 140});
   const op = interpolate(s, [0, 0.3], [0, 1], clamp);
-  let transform = `scale(${s})`;
-  if (from === 'up') transform = `translateY(${(1 - s) * 200}px)`;
-  if (from === 'right') transform = `translateX(${(1 - s) * 900}px)`;
-  if (from === 'left') transform = `translateX(${(1 - s) * -900}px)`;
+  let transform = `perspective(1200px) rotateX(${(1 - s) * -75}deg) scale(${0.5 + 0.5 * s})`;
+  if (from === 'up') transform = `perspective(1200px) translateY(${(1 - s) * 200}px) rotateX(${(1 - s) * 60}deg)`;
+  if (from === 'right') transform = `perspective(1200px) translateX(${(1 - s) * 900}px) rotateY(${(1 - s) * -70}deg)`;
+  if (from === 'left') transform = `perspective(1200px) translateX(${(1 - s) * -900}px) rotateY(${(1 - s) * 70}deg)`;
   return <div style={{opacity: op, transform, ...style}}>{children}</div>;
+};
+
+/** stacked shadows that look like 3D extruded letters, plus a soft drop shadow */
+const extrude = (size: number, color: string) => {
+  const depth = Math.max(4, Math.round(size / 11));
+  const layers: string[] = [];
+  for (let i = 1; i <= depth; i++) layers.push(`${i * 0.35}px ${i}px 0 ${color}`);
+  layers.push(`${depth * 0.35}px ${depth + size / 10}px ${size / 7}px rgba(0,0,0,0.35)`);
+  return layers.join(', ');
 };
 
 export const BigText: React.FC<{children: React.ReactNode; size?: number; color?: string; stroke?: string; style?: React.CSSProperties}> = ({
@@ -208,7 +241,7 @@ export const BigText: React.FC<{children: React.ReactNode; size?: number; color?
       lineHeight: 1.1,
       WebkitTextStroke: `${Math.max(3, size / 22)}px ${stroke}`,
       paintOrder: 'stroke fill',
-      textShadow: `0 ${size / 14}px 0 ${stroke}`,
+      textShadow: extrude(size, stroke),
       textAlign: 'center',
       ...style,
     }}
@@ -217,22 +250,28 @@ export const BigText: React.FC<{children: React.ReactNode; size?: number; color?
   </div>
 );
 
-export const Card: React.FC<{children: React.ReactNode; color?: string; style?: React.CSSProperties}> = ({children, color = 'white', style}) => (
-  <div
-    style={{
-      background: color,
-      borderRadius: 36,
-      border: `7px solid ${C.ink}`,
-      boxShadow: `0 14px 0 ${C.ink}`,
-      padding: '24px 40px',
-      fontFamily: FONT,
-      direction: 'rtl',
-      ...style,
-    }}
-  >
-    {children}
-  </div>
-);
+export const Card: React.FC<{children: React.ReactNode; color?: string; style?: React.CSSProperties}> = ({children, color = 'white', style}) => {
+  const frame = useCurrentFrame();
+  const ry = Math.sin(frame / 38) * 5;
+  const rx = Math.sin(frame / 51 + 1) * 3;
+  return (
+    <div
+      style={{
+        background: `linear-gradient(160deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.10) 100%), ${color}`,
+        borderRadius: 36,
+        border: `7px solid ${C.ink}`,
+        boxShadow: `0 8px 0 ${C.ink}, 0 16px 0 ${C.ink}, 0 34px 40px rgba(0,0,0,0.35)`,
+        padding: '24px 40px',
+        fontFamily: FONT,
+        direction: 'rtl',
+        ...style,
+        transform: `perspective(1400px) rotateY(${ry}deg) rotateX(${rx}deg) ${style?.transform ?? ''}`,
+      }}
+    >
+      {children}
+    </div>
+  );
+};
 
 /* ------------------------------------------------------------------ */
 /* Confetti                                                            */
@@ -290,6 +329,7 @@ export const Sunburst: React.FC<{c1: string; c2: string}> = ({c1, c2}) => {
           })}
         </g>
       </svg>
+      <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 40%, rgba(0,0,0,0.32) 100%)'}} />
     </div>
   );
 };
@@ -303,6 +343,7 @@ export const Court: React.FC = () => (
       <ellipse cx="960" cy="900" rx="520" ry="110" fill="none" stroke="white" strokeWidth="8" opacity="0.8" />
       <line x1="0" y1="660" x2="1920" y2="660" stroke="white" strokeWidth="8" opacity="0.8" />
     </svg>
+    <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 70%, rgba(255,240,200,0.35) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.35) 100%)'}} />
   </div>
 );
 

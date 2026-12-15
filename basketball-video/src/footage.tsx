@@ -88,10 +88,10 @@ export const FootFrame: React.FC<{
         top: y,
         width: w,
         height: h,
-        transform: `translateX(${(1 - ease) * -900}px) rotate(${tilt * ease}deg)`,
+        transform: `perspective(1800px) translateX(${(1 - ease) * -900}px) rotateY(${(1 - ease) * 75 + 9 + Math.sin(t * 0.9) * 3}deg) rotateX(${Math.sin(t * 0.7 + 1) * 2}deg) rotate(${tilt * ease}deg)`,
         borderRadius: 34,
         border: `9px solid ${C.ink}`,
-        boxShadow: `0 16px 0 ${C.ink}`,
+        boxShadow: `0 10px 0 ${C.ink}, 0 20px 0 ${C.ink}, 0 50px 60px rgba(0,0,0,0.45)`,
         overflow: 'hidden',
         background: '#000',
       }}
@@ -101,6 +101,7 @@ export const FootFrame: React.FC<{
           <ClipView clip={c} w={w} dim={dim} />
         </Sequence>
       ))}
+      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 35%)', pointerEvents: 'none'}} />
       <svg viewBox={`0 0 100 ${(100 * h) / w}`} width={w} height={h} style={{position: 'absolute', inset: 0, overflow: 'visible'}}>
         {children}
       </svg>
@@ -115,11 +116,22 @@ export const Triptych: React.FC<{clips: [Clip, Clip, Clip]; dim?: number}> = ({c
   const total = w * 3 + gap * 2;
   const h = w * ((SRC_H * WIN) / SRC_W);
   return (
-    <AbsoluteFill style={{background: C.ink}}>
+    <AbsoluteFill style={{background: `radial-gradient(ellipse at 50% 50%, #2A3550 0%, ${C.ink} 75%)`, perspective: 1700}}>
       {clips.map((c, i) => (
         <div
           key={i}
-          style={{position: 'absolute', left: (1920 - total) / 2 + i * (w + gap), top: (1080 - h) / 2, width: w, height: h, overflow: 'hidden', borderRadius: 24}}
+          style={{
+            position: 'absolute',
+            left: (1920 - total) / 2 + i * (w + gap),
+            top: (1080 - h) / 2,
+            width: w,
+            height: h,
+            overflow: 'hidden',
+            borderRadius: 24,
+            transform: i === 1 ? 'translateZ(60px)' : `rotateY(${i === 0 ? 22 : -22}deg)`,
+            transformOrigin: i === 0 ? '100% 50%' : i === 2 ? '0% 50%' : '50% 50%',
+            boxShadow: '0 30px 50px rgba(0,0,0,0.6)',
+          }}
         >
           <Sequence from={0} layout="none">
             <ClipView clip={{...c, at: 0}} w={w} dim={dim} />
@@ -275,7 +287,7 @@ export const Stick: React.FC<{pose: Pose; size?: number; color?: string; seed?: 
     `M${sx} ${sy} L${a[0] + wob(n)} ${a[1] + wob(n + 1)} L${a[2] + wob(n + 2)} ${a[3] + wob(n + 3)}`;
   return (
     <svg width={size * 0.8} height={size} viewBox="-60 -80 120 190" style={{overflow: 'visible', transform: flip ? 'scaleX(-1)' : undefined}}>
-      <ellipse cx="0" cy="104" rx="30" ry="5" fill="rgba(0,0,0,0.18)" />
+      <ellipse cx="0" cy="104" rx="32" ry="6" fill="rgba(0,0,0,0.28)" />
       <g transform={`translate(0 ${j.lift})`} stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" fill="none">
         <circle cx={wob(9) * 0.5} cy={-14} r={17} fill="white" />
         {face === 'wow' ? (

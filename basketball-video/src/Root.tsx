@@ -40,7 +40,7 @@ const buildScenes = (p: Props): SceneDef[] => {
       vo: 'vo/loud/03_howto.wav',
       dur: 17.71 + LEAD + 0.9,
       el: <HowToScene />,
-      sfx: [[0.1, 'whoosh'], [v(3.9), 'pop'], [v(5.6), 'ding', 0.5], [v(9.4), 'buzzer', 0.35], ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i): Sfx => [v(11.4) + i * 0.4, 'bounce', 0.5]), [v(16.2), 'whoosh']],
+      sfx: [[0.1, 'whoosh'], [v(3.9), 'pop'], [v(5.6), 'ding', 0.5], [v(9.4), 'buzzer', 0.35], ...[0, 1, 2, 3].map((i): Sfx => [v(11.4) + i * 0.5, 'bounce', 0.4]), [v(16.2), 'whoosh']],
     },
     {
       id: 'points',
@@ -118,8 +118,8 @@ const speechRanges = (p: Props, tl: ReturnType<typeof timeline>): [number, numbe
   return r;
 };
 
-const MUSIC_UNDER_SPEECH = 0.07;
-const MUSIC_GAP = 0.15;
+const MUSIC_UNDER_SPEECH = 0.1;
+const MUSIC_GAP = 0.22;
 const musicVolume = (f: number, speech: [number, number][]) => {
   // distance (frames) to the nearest narration; fade over 12 frames
   let d = Infinity;
@@ -187,7 +187,7 @@ export const BasketballVideo: React.FC<Props> = (p) => {
           )}
           {s.sfx.map(([sec, f, vol], j) => (
             <Sequence key={j} from={Math.round(sec * FPS)} durationInFrames={Math.round(2.5 * FPS)}>
-              <Audio src={staticFile(`sfx/${f}.wav`)} volume={f === 'whoosh' ? 0.22 : (vol ?? 0.45)} />
+              <Audio src={staticFile(`sfx/${f}.wav`)} volume={f === 'whoosh' ? 0.3 : (vol ?? 0.38)} />
             </Sequence>
           ))}
         </Sequence>

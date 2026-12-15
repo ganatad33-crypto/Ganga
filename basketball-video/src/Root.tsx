@@ -118,8 +118,8 @@ const speechRanges = (p: Props, tl: ReturnType<typeof timeline>): [number, numbe
   return r;
 };
 
-const MUSIC_UNDER_SPEECH = 0.05;
-const MUSIC_GAP = 0.11;
+const MUSIC_UNDER_SPEECH = 0.07;
+const MUSIC_GAP = 0.15;
 const musicVolume = (f: number, speech: [number, number][]) => {
   // distance (frames) to the nearest narration; fade over 12 frames
   let d = Infinity;

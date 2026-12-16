@@ -1,0 +1,8 @@
+{"at":"2026-12-16T05:47:28Z","items":[
+{"tool":"Gemini","title":"Flow agent: וידאו רב-שוטי","note":"עד 60 שניות מבריף טקסט, Ultra","url":"https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/"},
+{"tool":"Claude","title":"Claude בונה ווידג'טים למסך הבית","note":"בקשו בצ'אט: 'תכין לי ווידג'ט'","url":"https://techcrunch.com/2026/12/15/claude-now-lets-you-create-widgets-on-ios-and-android/"},
+{"tool":"Claude","title":"Claude Design עכשיו בתוך הצ'אט","note":"עיצובים בלי לצאת לכלי נפרד","url":"https://claude.com/changelog/claude-design-built-into-claude"},
+{"tool":"OpenAI","title":"Skydive: שליטה במק בקול","note":"פי 10 מהיר יותר, Mac בלבד כרגע","url":"https://openai.com/index/meet-skydive/"},
+{"tool":"Gemini","title":"לשונית Agent חדשה ב-Gemini","note":"מנהל Gmail ויומן, מאשר לפני שליחה","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/"},
+{"tool":"Gemini","title":"Gemini Live ממשיך אחרי השיחה","note":"תנו משימה בקול ונתקו, יעדכן בסוף","url":"https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-live-agent/"}
+]}

@@ -1,0 +1,7 @@
+{"level": 3, "use": "personal", "core": "daily Hebrew digest of new AI tool features, skills and tips, each item a title, tool name and link", "asked": "מינימליסטי יוקרתי: שחור-לבן נקי עם נגיעה אחת של צבע, הרבה אוויר", "theme": null, "manner": null, "build": "digest",
+"ideas": [
+{"name": "Quiet ledger", "body": "list: a thin count line, then rows of tips with the tool name as a small caps-like label above each title", "move": "keys", "holds": "tool name in the accent above each title, the count at the top", "own": false, "ground": "#F7F5F0, #ECE8DF, #1A1A1A, #A8873A, night #0E0E0E", "rows": "tool label in gold, title below, hairline between", "fit": 5, "calm": true},
+{"name": "Gold index", "body": "count: a large thin number of updates, then rows", "move": "digits", "holds": "the large number is how many new tips today", "own": false, "ground": "#111111, #1C1C1C, #F5F1E8, #C9A85A, night #0A0A0A", "rows": "title and tool", "fit": 4, "calm": false},
+{"name": "Tool tags", "body": "list with a small outlined tag per row", "move": "tag", "holds": "tag names the tool", "own": false, "ground": "#FAFAF8, #EFEFEA, #1A1A1A, #8C6D2E, night #121212", "rows": "tag, title", "fit": 4, "calm": false},
+{"name": "Split by tool", "body": "split: rows grouped under tool headings", "move": "split", "holds": "each band is a tool", "own": false, "ground": "#F4F2ED, #E7E3DA, #1B1B1B, #9A7B3C, night #101010", "rows": "title only", "fit": 3, "calm": false}
+]}

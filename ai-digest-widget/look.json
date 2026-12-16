@@ -1,0 +1,7 @@
+{"level": 3, "use": "personal", "core": "daily Hebrew digest of new AI tool features, skills and tips, each item a title, tool tag and link", "asked": "none", "theme": null, "manner": null, "build": "digest",
+"ideas": [
+{"name": "Tool tags list", "body": "list: short head with count, rows of tips", "move": "tag", "holds": "a small colored tag per row names the tool (Claude, Gemini, video, editing)", "own": false, "ground": "#F3EEFF, #E4DAFF, #5B3FD1, #1E1440, night #1A1530", "rows": "tag, then 2-line Hebrew title", "fit": 5, "calm": false},
+{"name": "Colors by tool", "body": "list with a thin color bar at row start", "move": "colors", "holds": "bar color shows which tool group the tip is about", "own": false, "ground": "#FFF6EC, #FFE6CC, #D9480F, #2B1A0E, night #24170C", "rows": "color bar, title, tool name small", "fit": 4, "calm": false},
+{"name": "Count of new", "body": "count: hero number of new tips today, then rows", "move": "digits", "holds": "big digit is how many new tips", "own": false, "ground": "#EEF6FF, #D6E8FF, #1757AC, #0E1F33, night #0F1C2E", "rows": "title and tool", "fit": 3, "calm": false},
+{"name": "Plain digest", "body": "list: title row, plain rows of tips", "move": "keys", "holds": "type alone, tool name in meta line", "own": false, "ground": "#F7F7F5, #ECECE8, #333333, #111111, night #161616", "rows": "title, meta", "fit": 4, "calm": true}
+]}

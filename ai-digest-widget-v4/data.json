@@ -1,0 +1,53 @@
+{
+"at": "2026-12-16T06:10:00Z",
+"skills": [
+{
+"kind": "קוד",
+"name": "ECC",
+"what": "משפר את Claude Code: זיכרון ואבטחה",
+"install": "npx ecc-universal@2.2.3 setup",
+"stars": "324K",
+"url": "https://github.com/affaan-m/ECC"
+},
+{
+"kind": "קוד",
+"name": "andrej-karpathy-skills",
+"what": "CLAUDE.md שמונע טעויות קוד נפוצות",
+"install": "/plugin marketplace add forrestchang/andrej-karpathy-skills",
+"stars": "241K",
+"url": "https://github.com/multica-ai/andrej-karpathy-skills"
+},
+{
+"kind": "מחקר",
+"name": "graphify",
+"what": "הופך קוד ומסמכים לגרף ידע",
+"install": "pip install graphifyy",
+"stars": "161K",
+"url": "https://github.com/Graphify-Labs/graphify"
+},
+{
+"kind": "עיצוב",
+"name": "archify",
+"what": "הופך רעיון או קוד לתרשים",
+"install": "npx skills use tt-a1i/archify@archify",
+"stars": "111K",
+"url": "https://github.com/tt-a1i/archify"
+},
+{
+"kind": "עיצוב",
+"name": "hallmark",
+"what": "מונע עיצוב 'גנרי' של AI",
+"install": "npx skills add nutlope/hallmark -g",
+"stars": "71K",
+"url": "https://github.com/Nutlope/hallmark"
+},
+{
+"kind": "שיווק",
+"name": "marketingskills",
+"what": "קופירייטינג, SEO והמרות",
+"install": "npx skills add coreyhaines31/marketingskills",
+"stars": "67K",
+"url": "https://github.com/coreyhaines31/marketingskills"
+}
+]
+}

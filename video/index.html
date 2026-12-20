@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>המלצות האוצר – סרטון</title>
+<style>
+@font-face{font-family:Heebo;font-weight:400;src:url(assets/heebo-hebrew-400-normal.woff2) format("woff2"),url(assets/heebo-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboL;font-weight:400;src:url(assets/heebo-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboL;font-weight:500;src:url(assets/heebo-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboL;font-weight:700;src:url(assets/heebo-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboH;font-weight:400;src:url(assets/heebo-hebrew-400-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboH;font-weight:500;src:url(assets/heebo-hebrew-500-normal.woff2) format("woff2")}
+@font-face{font-family:HeeboH;font-weight:700;src:url(assets/heebo-hebrew-700-normal.woff2) format("woff2")}
+@font-face{font-family:RubikL;font-weight:500;src:url(assets/rubik-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:RubikL;font-weight:700;src:url(assets/rubik-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:RubikH;font-weight:500;src:url(assets/rubik-hebrew-500-normal.woff2) format("woff2")}
+@font-face{font-family:RubikH;font-weight:700;src:url(assets/rubik-hebrew-700-normal.woff2) format("woff2")}
+:root{--gold:#F6C445;--red:#FF5A4F;--green:#35D69B;--ink:#070B16;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--mut:#9FB0CC;--acc:var(--gold)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;overflow:hidden}
+#stage{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--ink);color:#fff;font-family:HeeboL,HeeboH,sans-serif;transform-origin:0 0}
+.bg,.grid,.orb,.vig{position:absolute;inset:0;pointer-events:none}
+.grid{inset:-200px;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:90px 90px}
+.orb{width:1100px;height:1100px;border-radius:50%;filter:blur(130px);opacity:.34;inset:auto}
+.vig{background:radial-gradient(ellipse at 50% 45%,transparent 35%,rgba(0,0,0,.78) 100%)}
+#bar{position:absolute;top:0;right:0;height:10px;background:var(--acc);box-shadow:0 0 30px var(--acc)}
+#tag{position:absolute;top:150px;right:70px;left:70px;display:flex;justify-content:space-between;font:500 30px RubikL,RubikH;color:var(--mut);letter-spacing:.5px}
+#tag b{color:var(--acc);font-weight:700}
+.scene{position:absolute;inset:0;padding:230px 70px 240px;display:flex;flex-direction:column;justify-content:center;gap:30px;opacity:0}
+h1,h2,.big,.kick,.num{font-family:RubikL,RubikH,sans-serif;font-weight:700}
+.kick{font-size:36px;color:var(--acc);font-weight:500;display:flex;align-items:center;gap:16px}
+.kick i{display:block;width:60px;height:6px;background:var(--acc);border-radius:3px}
+h1{font-size:92px;line-height:1.08}
+h2{font-size:58px;line-height:1.18}
+.big{font-size:430px;line-height:.86;color:var(--acc);text-shadow:0 0 90px color-mix(in srgb,var(--acc) 55%,transparent);direction:ltr;text-align:center}
+.unit{font:700 84px RubikL,RubikH;text-align:center}
+.sub{font-size:46px;line-height:1.35;color:#DCE5F5;text-align:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:34px;padding:28px 36px;backdrop-filter:blur(6px)}
+.row{display:flex;align-items:center;gap:26px;font-size:42px;line-height:1.3}
+.row .ic{flex:none;width:96px;height:96px;border-radius:26px;background:color-mix(in srgb,var(--acc) 18%,transparent);border:2px solid color-mix(in srgb,var(--acc) 55%,transparent);display:grid;place-items:center;font-size:52px}
+.row b{color:var(--acc)}
+.lbl{font-size:32px;color:var(--mut)}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ex{border:2px dashed color-mix(in srgb,var(--acc) 70%,transparent);border-radius:30px;padding:28px 36px;background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.ex .t{font:700 32px RubikL,RubikH;color:var(--acc);margin-bottom:12px}
+.ex .v{font:700 60px RubikL,RubikH;display:flex;align-items:center;justify-content:center;gap:26px}
+.ex .n{font-size:28px;color:var(--mut);text-align:center;margin-top:8px}
+.arrow{color:var(--acc)}
+.src{margin-top:10px;display:flex;align-items:center;gap:22px;background:rgba(8,20,16,.92);border:2px solid var(--green);border-radius:26px;padding:22px 28px;box-shadow:0 0 50px rgba(53,214,155,.25)}
+.src .ok{flex:none;width:70px;height:70px;border-radius:50%;background:var(--green);color:#03241A;display:grid;place-items:center;font:700 46px RubikL}
+.src .st{font:700 28px RubikL,RubikH;color:var(--green)}
+.src .sx{font-size:31px;line-height:1.3;color:#E9FFF6}
+.stamp{align-self:center;border:5px solid var(--green);color:var(--green);font:700 50px RubikL,RubikH;padding:14px 38px;border-radius:18px;transform:rotate(-5deg)}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:12px;direction:rtl;padding:0 190px}
+.dots s{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.1);display:block}
+.barrow{display:grid;grid-template-columns:250px 1fr;align-items:center;gap:22px;font-size:36px}
+.track{height:76px;border-radius:20px;background:rgba(255,255,255,.07);position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 0 0 auto;border-radius:20px;background:linear-gradient(270deg,color-mix(in srgb,var(--c) 70%,#0B1020),color-mix(in srgb,var(--c) 28%,#0B1020));width:0}
+.track>span{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;font:700 38px RubikL,RubikH;gap:14px}
+.pill{display:inline-block;padding:6px 20px;border-radius:99px;font:700 32px RubikL,RubikH}
+.link{direction:ltr;text-align:center;font:700 50px RubikL;background:#fff;color:#08101F;border-radius:28px;padding:34px 20px;box-shadow:0 0 80px rgba(246,196,69,.5)}
+.c{text-align:center}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div><div class="grid" id="grid"></div>
+  <div class="orb" id="o1"></div><div class="orb" id="o2"></div><div class="vig"></div>
+  <div id="tag"><span>בודקים את <b>המספרים</b></span><span id="cnt">01 / 10</span></div>
+
+  <!-- 1 -->
+  <section class="scene" data-d="7" style="--acc:var(--red)">
+    <div class="kick" data-in=".2" style="justify-content:center"><i></i>המלצות בכירי משרד האוצר · דצמבר 2026<i></i></div>
+    <div class="big" data-in=".5" data-a="pop"><span data-count="30" data-cd="1.6">0</span></div>
+    <div class="unit" data-in="1.5">מיליארד ₪ בשנה</div>
+    <div class="sub" data-in="2.4">זה היקף הטבות המס<br>שממליצים <b style="color:var(--red)">לבטל או לצמצם</b></div>
+    <div class="stamp" data-in="4" data-a="pop">✓ זה לא פייק — מקור לכל נתון</div>
+  </section>
+
+  <!-- 2 -->
+  <section class="scene" data-d="11">
+    <div class="kick" data-in=".2"><i></i>מה זה בכלל?</div>
+    <h2 data-in=".5">דוח הוועדה לבחינת <span style="color:var(--acc)">מיסוי הכנסות הפרט מעבודה</span></h2>
+    <div class="card row" data-in="1.5"><div class="ic">📅</div><div><div class="lbl">פורסם</div><b><span class="num">8.12.2026</span></b></div></div>
+    <div class="card row" data-in="2.3"><div class="ic">🏛️</div><div><div class="lbl">מי חתום</div>משרד האוצר ורשות המסים,<br>משקיפים מבנק ישראל</div></div>
+    <div class="card row" data-in="3.3" style="border-color:var(--red)"><div class="ic" style="--acc:var(--red)">⚠️</div><div><div class="lbl">סטטוס</div><b style="color:var(--red)">המלצה להערות הציבור — לא חוק</b><br><span class="lbl">הערות עד <span class="num">23.12.2026</span></span></div></div>
+    <div class="src" data-in="5.6" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">הודעה רשמית של רשות המסים באתר gov.il, <span class="num">8.12.2026</span></div></div></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="scene" data-d="9">
+    <div class="kick" data-in=".2"><i></i>נקודת המוצא של הוועדה</div>
+    <div class="big" data-in=".4" data-a="pop" style="font-size:330px"><span data-count="42" data-cd="1.4">0</span>%</div>
+    <div class="sub" data-in="1.6">רק כ־42 מכל 100 עובדים בישראל<br><b>משלמים מס הכנסה</b></div>
+    <div class="dots" id="dots" data-in="2"></div>
+    <div class="src" data-in="4.6" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">דוח הוועדה · דווח ב־Bizportal ובמבזק לייב</div></div></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="scene" data-d="12">
+    <div class="kick" data-in=".2"><i></i>המלצה 1 · מע״מ</div>
+    <h1 data-in=".5">ביטול פטורים ממע״מ:<br><span style="color:var(--acc)">כ־<span class="num"><span data-count="13" data-cd="1.2">0</span></span> מיליארד ₪</span></h1>
+    <div class="card row" data-in="2"><div class="ic">🥕</div><div><b>פירות וירקות</b><br>ביטול הפטור ממע״מ</div></div>
+    <div class="card row" data-in="2.8"><div class="ic">🏖️</div><div><b>אילת</b><br>ביטול מע״מ אפס</div></div>
+    <div class="ex" data-in="4.4" data-a="pop"><div class="t">לדוגמה</div><div class="v"><span>סל ירקות</span><span class="num">₪100</span><span class="arrow">←</span><span class="num" style="color:var(--red)">₪118</span></div><div class="n">חישוב המחשה לפי מע״מ 18%</div></div>
+    <div class="src" data-in="7" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">דוח הוועדה · דווח ב־כלכליסט, דבר ו־Funder</div></div></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="scene" data-d="12">
+    <div class="kick" data-in=".2"><i></i>עוד ברשימה לביטול</div>
+    <h2 data-in=".5">הטבות שמוצע <span style="color:var(--red)">לבטל</span></h2>
+    <div class="card row" data-in="1.4"><div class="ic">🏘️</div><div><b>הטבות מס ליישובים מוטבים</b><br>כ־<span class="num">3.7</span> מיליארד ₪ בשנה</div></div>
+    <div class="card row" data-in="2.6"><div class="ic">👨‍👩‍👧</div><div><b>נקודות זיכוי להורים</b><br>לילדים בני <span class="num">13–18</span></div></div>
+    <div class="card row" data-in="3.8"><div class="ic">👩</div><div><b>חצי נקודת זיכוי לנשים</b><br>שניתנת כיום אוטומטית</div></div>
+    <div class="ex" data-in="5.2" data-a="pop"><div class="t">לדוגמה</div><div class="n" style="font-size:36px;color:#fff;line-height:1.35">שכיר שגר ביישוב מוטב ומקבל היום הנחה במס —<br>יאבד אותה. לפי הדוח, הכסף יופנה לשירותים ביישובים</div></div>
+    <div class="src" data-in="7.4" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">דוח הוועדה · דווח ב־גלובס, mako ו־Bizportal</div></div></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="scene" data-d="13">
+    <div class="kick" data-in=".2"><i></i>המלצה 2 · מס מינימלי</div>
+    <h1 data-in=".5">מס הכנסה<br><span style="color:var(--acc)">מינימלי</span></h1>
+    <div class="card row" data-in="1.6"><div class="ic">💼</div><div><div class="lbl">החל משכר של</div><b><span class="num">₪7,010</span> בחודש</b></div></div>
+    <div class="card row" data-in="2.6"><div class="ic">％</div><div>משלמים לפחות <b><span class="num">40%</span> מהמס המחושב</b><br><span class="lbl">בכל מדרגה, מהשנייה ומעלה — גם אם הטבות מאפסות אותו</span></div></div>
+    <div class="ex" data-in="4.6" data-a="pop"><div class="t">לדוגמה</div><div class="v" style="font-size:46px"><span>מס מחושב <span class="num">₪1,000</span></span><span class="arrow">←</span><span style="color:var(--red)">לפחות <span class="num">₪400</span></span></div><div class="n">המחשה מפושטת · היום הטבות יכולות להוריד אותו ל־0</div></div>
+    <div class="src" data-in="8" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">דוח הוועדה · דווח ב־Bizportal</div></div></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="scene" data-d="13">
+    <div class="kick" data-in=".2"><i></i>השורה התחתונה</div>
+    <h2 data-in=".5">מי מרוויח — ומי משלם?</h2>
+    <div class="lbl" data-in="1.1" style="margin-top:-18px">מס חודשי ממוצע · היום ← לפי ההצעה (תרחיש מקסימלי)</div>
+    <div class="barrow" data-in="1.6"><div><b>עשירון 10</b><br><span class="lbl">העליון</span></div><div class="track"><div class="fill" data-grow="100" style="--c:var(--green)"></div><span><span class="num">19,500</span><span class="arrow">←</span><span class="num">16,800</span><span class="pill" style="background:var(--green);color:#03241A"><span class="num">−2,700 ₪</span></span></span></div></div>
+    <div class="barrow" data-in="2.6"><div><b>עשירון 9</b></div><div class="track"><div class="fill" data-grow="70" style="--c:var(--green)"></div><span><span class="num">5,400</span><span class="arrow">←</span><span class="num">4,700</span><span class="pill" style="background:var(--green);color:#03241A"><span class="num">−700 ₪</span></span></span></div></div>
+    <div class="barrow" data-in="3.6"><div><b>עשירון 8</b></div><div class="track"><div class="fill" data-grow="48" style="--c:#7C8AA5"></div><span>כ־<span class="num">2,500</span> · כמעט ללא שינוי</span></div></div>
+    <div class="barrow" data-in="4.6"><div><b>עשירונים <span class="num">1–3</span></b><br><span class="lbl">התחתונים</span></div><div class="track"><div class="fill" data-grow="62" style="--c:var(--red)"></div><span><span class="num">85</span><span class="arrow">←</span><span class="num">351</span><span class="pill" style="background:var(--red);color:#fff"><span class="num">+266 ₪</span></span></span></div></div>
+    <div class="src" data-in="8" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">נתוני הוועדה · דווח ב־גלובס וב־mako<br>(מס ותשלומי ביטוח בעשירונים <span class="num">1–3</span>)</div></div></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="scene" data-d="12" style="--acc:var(--green)">
+    <div class="kick" data-in=".2"><i></i>ומה עם מס הפחמן?</div>
+    <h1 data-in=".5">מס פחמן <span style="color:var(--acc)">✈</span></h1>
+    <div class="card row" data-in="1.4"><div class="ic">🏭</div><div><b>מה זה?</b> מחיר על זיהום:<br>מי שפולט גזי חממה — משלם</div></div>
+    <div class="card row" data-in="2.8"><div class="ic">⛽</div><div><b>בישראל:</b> חל על דלקים מאז <span class="num">2025</span><br><span class="lbl">דלק סילוני למטוסים פטור כיום מבלו</span></div></div>
+    <div class="card row" data-in="4.2" style="border-color:var(--acc)"><div class="ic">🛫</div><div><b>ההצעה החדשה:</b> מס על כל מטוס שיוצא מישראל — לפי <b>משקל המטוס ומרחק הטיסה</b></div></div>
+    <div class="src" data-in="7" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">נייר עמדה של החטיבה לתכנון וכלכלה ברשות המסים, נובמבר 2026</div></div></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="scene" data-d="15" style="--acc:var(--green)">
+    <div class="kick" data-in=".2"><i></i>מס הפחמן על טיסות</div>
+    <h2 data-in=".5">כמה זה יוצא לנוסע?</h2>
+    <div class="barrow" data-in="1.4"><div><b>אילת</b><br><span class="lbl">טיסת פנים</span></div><div class="track"><div class="fill" data-grow="22" style="--c:var(--green)"></div><span>כ־<span class="num">₪12</span></span></div></div>
+    <div class="barrow" data-in="2.4"><div><b>אירופה</b><br><span class="lbl">טווח בינוני</span></div><div class="track"><div class="fill" data-grow="45" style="--c:var(--gold)"></div><span>כ־<span class="num">₪58</span></span></div></div>
+    <div class="barrow" data-in="3.4"><div><b>ארה״ב</b><br><span class="lbl">טיסה ארוכה</span></div><div class="track"><div class="fill" data-grow="100" style="--c:var(--red)"></div><span>כ־<span class="num">₪274</span></span></div></div>
+    <div class="ex" data-in="5" data-a="pop"><div class="t">לדוגמה · משפחה של 4 לארה״ב</div><div class="v"><span class="num">4 × ₪274</span><span class="arrow">=</span><span class="num" style="color:var(--red)">₪1,096</span></div></div>
+    <div class="card row" data-in="7"><div class="ic">💰</div><div>הכנסה צפויה למדינה: <b>כ־<span class="num">1.1</span> מיליארד ₪ בשנה</b><br><span class="lbl">תוספת של כ־<span class="num">4%–5%</span> למחיר כרטיס ממוצע</span></div></div>
+    <div class="src" data-in="9.6" data-a="src"><div class="ok">✓</div><div><div class="st">מאיפה המידע</div><div class="sx">נייר העמדה של רשות המסים · דווח ב־TheMarker, דבר ו־i24NEWS</div></div></div>
+  </section>
+
+  <!-- 10 -->
+  <section class="scene" data-d="10">
+    <div class="kick" data-in=".2" style="justify-content:center;--acc:var(--red)"><i></i>חשוב לזכור<i></i></div>
+    <h2 class="c" data-in=".5">אלה <span style="color:var(--red)">המלצות</span> — לא החלטות.<br><span style="font-size:44px;font-weight:500;color:#DCE5F5">הממשלה והכנסת עוד צריכות להכריע</span></h2>
+    <h1 class="c" data-in="3" data-a="pop" style="margin-top:50px">כנסו כדי לקרוא 👇</h1>
+    <div class="link" data-in="3.8" data-a="pop">gov.il/he/pages/sa081226-2</div>
+    <div class="sub" data-in="4.6" style="font-size:34px;color:var(--mut)">הדוח המלא · אתר רשות המסים</div>
+    <h1 class="c" data-in="5.8" data-a="pop" style="color:var(--acc);margin-top:40px">בהצלחה לנו 🇮🇱</h1>
+  </section>
+
+  <div id="bar"></div>
+</div>
+<script>
+const dots=document.getElementById('dots');for(let i=0;i<100;i++)dots.appendChild(document.createElement('s'));
+const scenes=[...document.querySelectorAll('.scene')];let T=0;
+scenes.forEach(s=>{s._d=+s.dataset.d;s._s=T;T+=s._d;s._els=[...s.querySelectorAll('[data-in]')]});
+window.TOTAL=T;window.STARTS=scenes.map(s=>s._s);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),eo=x=>1-Math.pow(1-cl(x),3),
+back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim();
+function render(t){
+  t=cl(t,0,T-1e-4);
+  const g=document.getElementById('grid');g.style.transform=`translate(${(t*14)%90}px,${(t*22)%90}px) rotate(-6deg)`;
+  const idx=scenes.findIndex(s=>t>=s._s&&t<s._s+s._d),S=scenes[idx];
+  const acc=getComputedStyle(S).getPropertyValue('--acc').trim();
+  o1.style.cssText=`background:${acc};left:${-300+Math.sin(t*.35)*220}px;top:${-200+Math.cos(t*.27)*200}px`;
+  o2.style.cssText=`background:#2B55FF;left:${380+Math.cos(t*.3)*240}px;top:${1050+Math.sin(t*.22)*220}px`;
+  bar.style.width=(t/T*100)+'%';bar.style.background=acc;bar.style.boxShadow=`0 0 30px ${acc}`;
+  cnt.textContent=String(idx+1).padStart(2,'0')+' / '+scenes.length;
+  scenes.forEach(s=>{
+    const l=t-s._s;
+    if(l<0||l>=s._d){s.style.opacity=0;s.style.visibility='hidden';return}
+    const i=eo(l/.45),o=eo((s._d-l)/.4),last=s===scenes[scenes.length-1];
+    s.style.visibility='visible';s.style.opacity=Math.min(i,last?1:o);
+    s.style.transform=`scale(${.94+.06*i+(last?0:(1-o)*.05)}) translateY(${(1-i)*50}px)`;
+    s._els.forEach(e=>{
+      const p=(l-+e.dataset.in)/.6,a=e.dataset.a;
+      if(a==='pop'){const b=back(p);e.style.opacity=cl(p*3);e.style.transform=`scale(${.6+.4*b})`+(e.classList.contains('stamp')?' rotate(-5deg)':'')}
+      else if(a==='src'){const k=eo(p);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*90}px)`;
+        const pulse=Math.max(0,1-Math.abs(p-1.2));e.style.boxShadow=`0 0 ${50+pulse*90}px rgba(53,214,155,${.25+pulse*.5})`}
+      else{const k=eo(p);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*46}px)`}
+      const lt=l-+e.dataset.in;
+      e.querySelectorAll('[data-count]').forEach(c=>{c.textContent=Math.round(+c.dataset.count*eo(lt/(+c.dataset.cd)))});
+      e.querySelectorAll('[data-grow]').forEach(f=>{f.style.width=(+f.dataset.grow*eo((lt-.15)/.9))+'%'});
+      if(e.id==='dots'){[...e.children].forEach((d,n)=>{const on=n<42&&lt>n*.035;d.style.background=on?acc:'rgba(255,255,255,.1)';d.style.boxShadow=on?`0 0 18px ${acc}`:'none'})}
+    });
+  });
+}
+window.render=render;
+document.fonts.ready.then(()=>{render(0);window.READY=true;
+  if(!navigator.webdriver){ // תצוגה מקדימה בדפדפן
+    const st=document.getElementById('stage'),fit=()=>{const k=Math.min(innerWidth/1080,innerHeight/1920);st.style.transform=`scale(${k})`};
+    fit();onresize=fit;const t0=performance.now();(function loop(){render(((performance.now()-t0)/1000)%T);requestAnimationFrame(loop)})();
+  }});
+</script>
+</body>
+</html>

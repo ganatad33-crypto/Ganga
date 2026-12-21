@@ -197,3 +197,68 @@ festival EDM, big room, supersaw, pop drop, trap, dubstep, heavy autotune, male 
 [Instrumental: percussion only, DJ fade]
 [End]
 ```
+
+---
+
+# גרסה 3 (מאוחדת): Cinematic Organic Afro House – "שעת בין השמשות"
+
+## Style (992 תווים)
+```
+Cinematic organic Afro House, 118 BPM, harmonic minor. Wholly original melody with the soul of an old Eastern European Hebrew lullaby. One warm female mezzo, natural Israeli Hebrew, close mic, gentle audible breaths, leaning slightly behind the beat, stretching key words without breaking Hebrew stress. Open almost unaccompanied over dusk ambience and a soft kalimba drone, freely sung, low and intimate. After the first stanza bring in a deep rolling four-on-the-floor kick, syncopated warm sub bass, interlocking congas, djembe, shakers, sparse Rhodes. A lone low clarinet answers the voice with doina-like phrases. At "מָה זֹאת אַהֲבָה?" cut kick and bass: one brief open vocal peak, then silence. Return quietly for verse 3; restore the full hypnotic groove under the final chorus, resolve softly, long percussive outro. Solo human voice only: no whispering, runs, vocal chops, doubles, added words, samples or EDM drops. Sing the Hebrew only; never read the section tags.
+```
+
+## Exclude Styles
+```
+festival EDM, big room, supersaw, pop drop, trap, reggaeton, rap, heavy autotune, male vocals, choir, vocal chops, whisper
+```
+
+## הגדרות
+Custom | v6.1 | Female | Variety 0 | Style Influence 80% | Weirdness 40% | Max Mode | Duration כ-5:00
+
+## Lyrics
+```
+[Intro: dusk ambience, soft kalimba drone]
+
+[Chorus: almost unaccompanied, freely sung, low and intimate]
+הַכְנִיסִינִי תַּחַת כְּנָפֵךְ,
+וַהֲיִי לִי אֵם וְאָחוֹת,
+וִיהִי חֵיקֵךְ מִקְלַט רֹאשִׁי,
+קַן תְּפִלּוֹתַי הַנִּדָּחוֹת.
+
+[Instrumental: kick, sub bass and hand drums enter, clarinet answers]
+
+[Verse 1]
+וּבְעֵת רַחֲמִים, בֵּין הַשְּׁמָשׁוֹת,
+שְׁחִי וַאֲגַל לָךְ סוֹד יִסּוּרָי:
+אוֹמְרִים, יֵשׁ בָּעוֹלָם נְעוּרִים –
+הֵיכָן נְעוּרָי?
+
+[Verse 2]
+וְעוֹד רָז אֶחָד לָךְ אֶתְוַדֶּה:
+נַפְשִׁי נִשְׂרְפָה בְלַהֲבָהּ;
+אוֹמְרִים, אַהֲבָה יֵשׁ בָּעוֹלָם –
+
+[Break: kick and bass cut, one open vocal peak]
+מָה זֹאת אַהֲבָה?
+
+[Silence]
+
+[Verse 3: quiet, sparse hand drums]
+הַכּוֹכָבִים רִמּוּ אוֹתִי,
+הָיָה חֲלוֹם – אַךְ גַּם הוּא עָבָר;
+עַתָּה אֵין לִי כְלוּם בָּעוֹלָם –
+אֵין לִי דָבָר.
+
+[Instrumental: groove rebuilds, clarinet and marimba]
+
+[Final Chorus: full hypnotic groove]
+הַכְנִיסִינִי תַּחַת כְּנָפֵךְ,
+וַהֲיִי לִי אֵם וְאָחוֹת,
+וִיהִי חֵיקֵךְ מִקְלַט רֹאשִׁי,
+קַן תְּפִלּוֹתַי הַנִּדָּחוֹת.
+
+[Outro: groove resolves softly, long percussive fade]
+[End]
+```
+
+לגרסה עם הלחן העממי (Cover על הקלטה שלך): להחליף את "Wholly original melody with the soul of an old Eastern European Hebrew lullaby" ב-"Follow the uploaded folk vocal melody exactly".

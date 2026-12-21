@@ -86,3 +86,48 @@ festival EDM, big room, supersaw, pop drop, trap, dubstep, heavy autotune, male 
 - **יצא EDM-פופי מדי:** להוריד את Weirdness ל-35, להעלות את Style Influence ל-85, ולהוסיף ל-Style את `minimal, understated`.
 - **הפתיחה קצרה מדי:** להוסיף עוד שורה של `[Instrumental]` בפתיחה, או להשתמש ב-Extend מתחילת השיר.
 - **תיקון נקודתי:** Replace Section על קטע בעייתי (7–60 שניות), במקום לייצר הכול מחדש.
+
+---
+
+# גרסה 2: עם הלחן העממי המקורי (Deep House + Afro House)
+
+הלחן העממי ממזרח אירופה בנחלת הכלל. אסור להשתמש בעיבודים מוגנים: לא בהקלטה של ריטה, לא באריק איינשטיין ולא בלחנים של קריין, אלמן, בן-חיים או אבידום.
+מאגרי האקורדים (שירונט, tab4u) מציגים את הגרסה של ריטה, כלומר עיבוד מודרני ולא תווים של הלחן המקורי. לכן גם את האקורדים שלהם לא מעתיקים.
+Suno לא יודע לשחזר לחן מתיאור בטקסט, ולכן צריך לתת לו את המנגינה עצמה.
+
+## שלב א: הקלטת המנגינה (משותף לשתי הגרסאות)
+1. מפעילים מטרונום ב-121 BPM (לאפרו: 122) ושרים את השיר א-קפלה, בקול שלך, בלי שום הקלטה קיימת ברקע.
+2. סדר הבתים: פזמון ("הכניסיני"), בית 1, בית 2, פזמון, בית 3, פזמון. זה לחן סטרופי, אז כל בית מושר באותה מנגינה.
+3. שרים בטון נמוך-בינוני ובקצב אחיד, בלי קישוטים, ומקליטים בחדר שקט.
+4. חלופה למי שמנגן: לנגן את המנגינה בקלידים ולהעלות אותה כקובץ MIDI. לפי Suno, v6.1 נצמד ל-MIDI טוב יותר, אבל עוד לא בדקנו את זה בעצמנו.
+
+## שלב ב: ב-Suno
+- Upload Audio, ואז Cover. במודל: v6.1.
+- Lyrics: אותן מילים בדיוק כמו בגרסה 1 (בסעיף 4), באותו סדר שבו שרת.
+- Audio Influence (אם יש): גבוה, 70–85%, כדי שהמנגינה תישמר.
+- Variety 0, Style Influence 75–80%, Weirdness 35–40%, Vocal Gender: Female.
+- אחרי ה-Cover: Extend אחורה או קדימה כדי להוסיף אינטרו ואאוטרו אינסטרומנטליים, ו-Replace Section כדי לבנות breakdown.
+
+## Style – Deep House (לחן מקורי)
+```
+melancholic deep house, 121 BPM, minor key, keep the original folk vocal melody exactly, soft four-on-the-floor kick, swung shuffled 16th hi-hats, warm round sub bass with gentle sidechain, reharmonized with jazzy minor 9th Rhodes chords, dusty analog pads, intimate breathy female Hebrew vocal, close-mic, lush plate reverb, tape delay throws, late-night, bittersweet, restrained, no big drop, vinyl warmth
+```
+
+## Style – Afro House (לחן מקורי)
+```
+afro house, 122 BPM, minor key, keep the original folk vocal melody exactly, deep rolling four-on-the-floor kick, tribal percussion, congas, djembe, shakers, polyrhythmic hand drums, hypnotic minor chord stabs, deep warm sub bass, haunting kalimba and marimba motifs, atmospheric pads, soulful emotional female Hebrew vocal, call-and-response chants, spiritual, ceremonial, melancholic, long percussive DJ-friendly intro and outro, extended instrumental grooves, no big drop
+```
+
+## Exclude Styles (לשתיהן)
+```
+festival EDM, big room, supersaw, pop drop, trap, dubstep, heavy autotune, male lead vocal, reggaeton, rock guitar
+```
+
+## תגיות לאפרו האוס (להחליף בהן את התגיות בגרסה 1, המילים נשארות)
+- `[Intro]` ואז `[Instrumental: tribal percussion and shakers, rolling kick]`, ואחריו `[Instrumental: bass and kalimba motif enter]`
+- לפני בית 3: `[Breakdown: percussion only, chanted echoes "הַכְנִיסִינִי"]`
+- `[Instrumental: full afro groove, marimba hook, call-and-response chants]`
+- `[Outro: chanted, fading]` ואז `[Instrumental: percussion only, DJ fade]` ובסוף `[End]`
+
+## בדיקה לפני הפצה
+אם התוצאה נשמעת קרובה מדי לגרסה של ריטה, בעיבוד או בהרמוניה, מייצרים שוב עם Weirdness גבוה יותר ועם הרמוניה אחרת. רק המנגינה העממית חופשית, העיבוד שלה לא.
